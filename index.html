@@ -350,57 +350,61 @@ body::after {
 <div class="tab-content" id="tab-settings">
   <div class="grid grid-2">
     <div class="panel">
-      <div class="panel-title">TRADIER API CONFIGURATION <span class="badge badge-cyan" id="api-status-badge" style="background:rgba(0,204,255,0.15);color:var(--cyan);border:1px solid var(--cyan);">NOT CONNECTED</span></div>
+      <div class="panel-title">API CONFIGURATION <span class="badge badge-cyan" id="api-status-badge" style="background:rgba(0,204,255,0.15);color:var(--cyan);border:1px solid var(--cyan);">NOT CONNECTED</span></div>
       <div class="notif-settings">
-        <label>Tradier API Token
-          <input type="password" id="tradier-key" placeholder="Paste your Tradier API token here...">
+        <label>Twelve Data API Key <span style="color:var(--green);font-size:8px;">(FREE — 800 credits/day)</span>
+          <input type="password" id="td-key" placeholder="Paste Twelve Data API key...">
+          <div style="color:var(--gray);font-size:8px;margin-top:2px;">Get free key: twelvedata.com → Sign Up → API Keys</div>
         </label>
-        <label>Environment
-          <select id="tradier-env">
-            <option value="sandbox">Sandbox (api.tradier.com/sandbox)</option>
-            <option value="live">Live (api.tradier.com/v1)</option>
-          </select>
+        <label>Polygon.io API Key <span style="color:var(--cyan);font-size:8px;">(FREE — options chains)</span>
+          <input type="password" id="polygon-key" placeholder="Paste Polygon.io API key...">
+          <div style="color:var(--gray);font-size:8px;margin-top:2px;">Get free key: polygon.io → Sign Up → API Keys</div>
         </label>
-        <label>Scan Interval (seconds)
+        <label>Scan Interval
           <select id="scan-interval">
-            <option value="30">30 seconds</option>
-            <option value="60" selected>60 seconds (recommended)</option>
-            <option value="120">2 minutes</option>
-            <option value="300">5 minutes</option>
+            <option value="60">60 seconds</option>
+            <option value="120" selected>2 minutes (recommended for free tier)</option>
+            <option value="300">5 minutes (conservative)</option>
           </select>
         </label>
-        <label>Batch Size (tickers per API call)
-          <select id="batch-size">
-            <option value="20">20 (conservative)</option>
-            <option value="50" selected>50 (balanced)</option>
-            <option value="100">100 (aggressive — watch rate limits)</option>
+        <label>Scan Mode
+          <select id="scan-mode">
+            <option value="top50">Top 50 Tickers (fast, fewer credits)</option>
+            <option value="top100" selected>Top 100 Tickers (balanced)</option>
+            <option value="full">Full 317 Tickers (uses more credits)</option>
           </select>
         </label>
-        <div style="margin-top:12px;display:flex;gap:8px;">
-          <button class="btn btn-green" onclick="saveApiKey()">SAVE & CONNECT</button>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-green" onclick="saveApiKeys()">SAVE KEYS</button>
           <button class="btn btn-amber" onclick="testApiConnection()">TEST CONNECTION</button>
           <button class="btn btn-green" onclick="startLiveScan()">START LIVE SCAN</button>
+          <button class="btn btn-amber" onclick="stopLiveScan()" style="border-color:var(--red-dim);color:var(--red);">STOP SCAN</button>
         </div>
         <div id="api-test-result" style="margin-top:8px;font-size:10px;"></div>
       </div>
     </div>
     <div class="panel">
-      <div class="panel-title">API STATUS & RATE LIMITS</div>
+      <div class="panel-title">API STATUS &amp; CREDITS</div>
       <div style="padding:8px;">
         <div style="margin-bottom:12px;">
           <div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">CONNECTION STATUS</div>
           <div id="api-status" style="font-size:10px;">
-            <div style="color:var(--gray);">No API key configured. Using simulated data.</div>
+            <div style="color:var(--gray);">No API keys configured. Using simulated data.</div>
           </div>
         </div>
         <div style="margin-bottom:12px;">
-          <div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">TRADIER API ENDPOINTS USED</div>
+          <div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">API ENDPOINTS USED</div>
           <div style="font-size:10px;">
-            <div style="color:var(--cyan);margin-bottom:2px;">◆ GET /markets/quotes — Real-time stock quotes</div>
-            <div style="color:var(--cyan);margin-bottom:2px;">◆ GET /markets/options/chains — Option chain data</div>
-            <div style="color:var(--cyan);margin-bottom:2px;">◆ GET /markets/options/expirations — Expiration dates</div>
-            <div style="color:var(--cyan);margin-bottom:2px;">◆ GET /markets/history — Daily OHLCV for indicators</div>
-            <div style="color:var(--cyan);margin-bottom:2px;">◆ GET /markets/clock — Market hours/status</div>
+            <div style="color:var(--green);margin-bottom:4px;font-weight:600;">TWELVE DATA (quotes + indicators):</div>
+            <div style="color:var(--cyan);margin-bottom:2px;margin-left:8px;">◆ GET /quote — Real-time stock price</div>
+            <div style="color:var(--cyan);margin-bottom:2px;margin-left:8px;">◆ GET /rsi — RSI(14) indicator</div>
+            <div style="color:var(--cyan);margin-bottom:2px;margin-left:8px;">◆ GET /macd — MACD histogram</div>
+            <div style="color:var(--cyan);margin-bottom:2px;margin-left:8px;">◆ GET /ema — EMA 20/50</div>
+            <div style="color:var(--cyan);margin-bottom:2px;margin-left:8px;">◆ GET /adx — ADX trend strength</div>
+            <div style="color:var(--cyan);margin-bottom:2px;margin-left:8px;">◆ GET /atr — Average True Range</div>
+            <div style="color:var(--green);margin-bottom:4px;margin-top:8px;font-weight:600;">POLYGON.IO (options chains):</div>
+            <div style="color:var(--cyan);margin-bottom:2px;margin-left:8px;">◆ GET /v3/reference/options/contracts — Find contracts</div>
+            <div style="color:var(--cyan);margin-bottom:2px;margin-left:8px;">◆ GET /v3/snapshot/options — Options snapshot + Greeks</div>
           </div>
         </div>
         <div>
@@ -411,14 +415,21 @@ body::after {
     </div>
   </div>
   <div class="panel" style="margin-top:1px;">
-    <div class="panel-title">DEPLOYMENT & SHARING</div>
+    <div class="panel-title">SHARING &amp; FREE API SIGNUP</div>
     <div style="padding:8px;font-size:10px;">
-      <div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">SHARE THIS DASHBOARD</div>
-      <div style="margin-bottom:4px;">This dashboard is deployed via <span class="up">GitHub Pages</span>. Share the URL with your RRJCAR group members.</div>
-      <div style="margin-bottom:4px;">Each user saves their own Tradier API key locally in their browser (never sent to any server).</div>
-      <div style="margin-bottom:8px;color:var(--gray);">API keys are stored in localStorage only — they never leave your browser.</div>
-      <div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;margin-top:12px;">IMPORTANT: CORS NOTE</div>
-      <div style="color:var(--gray);">Tradier's API supports browser requests from authorized origins. If you get CORS errors on GitHub Pages, use the Sandbox environment or set up a small proxy (instructions in README).</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">SHARE THIS DASHBOARD</div>
+          <div style="margin-bottom:4px;">Live at: <span class="up">alexreed122287.github.io/rrjcar-terminal</span></div>
+          <div style="margin-bottom:4px;">Each user saves their own API keys locally (never leaves browser).</div>
+        </div>
+        <div>
+          <div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">GET FREE API KEYS</div>
+          <div style="margin-bottom:2px;"><span class="up">1.</span> Twelve Data: twelvedata.com → 800 credits/day FREE</div>
+          <div style="margin-bottom:2px;"><span class="up">2.</span> Polygon.io: polygon.io → 5 calls/min FREE (options data)</div>
+          <div style="color:var(--gray);margin-top:4px;">Both sign up in under 1 minute. No credit card required.</div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -1024,30 +1035,13 @@ function loadSettings() {
 }
 
 // ============================================================
-// TRADIER API INTEGRATION LAYER
+// FREE API INTEGRATION: TWELVE DATA + POLYGON.IO
 // ============================================================
-let tradierKey = localStorage.getItem('rrjcar_tradier_key') || '';
-let tradierEnv = localStorage.getItem('rrjcar_tradier_env') || 'sandbox';
+let tdKey = localStorage.getItem('rrjcar_td_key') || '';
+let polygonKey = localStorage.getItem('rrjcar_polygon_key') || '';
 let liveScanActive = false;
 let liveScanTimer = null;
-
-function getTradierBase() {
-  return tradierEnv === 'live'
-    ? 'https://api.tradier.com/v1'
-    : 'https://api.tradier.com/sandbox';
-}
-
-function tradierFetch(endpoint) {
-  return fetch(getTradierBase() + endpoint, {
-    headers: {
-      'Authorization': 'Bearer ' + tradierKey,
-      'Accept': 'application/json'
-    }
-  }).then(r => {
-    if (!r.ok) throw new Error(`API ${r.status}: ${r.statusText}`);
-    return r.json();
-  });
-}
+let apiCreditsUsed = 0;
 
 function scanLog(msg) {
   const el = document.getElementById('scan-log');
@@ -1056,250 +1050,186 @@ function scanLog(msg) {
   el.innerHTML = `<div><span style="color:var(--cyan);">[${t}]</span> ${msg}</div>` + el.innerHTML;
 }
 
-function saveApiKey() {
-  tradierKey = document.getElementById('tradier-key').value.trim();
-  tradierEnv = document.getElementById('tradier-env').value;
-  if (!tradierKey) { alert('Enter a Tradier API token'); return; }
-  localStorage.setItem('rrjcar_tradier_key', tradierKey);
-  localStorage.setItem('rrjcar_tradier_env', tradierEnv);
+function setBadge(text, color) {
+  const b = document.getElementById('api-status-badge');
+  b.textContent = text;
+  b.style.color = `var(--${color})`;
+  b.style.borderColor = `var(--${color})`;
+  b.style.background = `rgba(${color==='green'?'0,255,65':color==='amber'?'255,176,0':'0,204,255'},0.15)`;
+}
+
+function saveApiKeys() {
+  tdKey = document.getElementById('td-key').value.trim();
+  polygonKey = document.getElementById('polygon-key').value.trim();
+  if (!tdKey && !polygonKey) { alert('Enter at least one API key'); return; }
+  if (tdKey) localStorage.setItem('rrjcar_td_key', tdKey);
+  if (polygonKey) localStorage.setItem('rrjcar_polygon_key', polygonKey);
   localStorage.setItem('rrjcar_scan_interval', document.getElementById('scan-interval').value);
-  localStorage.setItem('rrjcar_batch_size', document.getElementById('batch-size').value);
-  document.getElementById('api-status-badge').textContent = 'SAVED';
-  document.getElementById('api-status-badge').style.color = 'var(--amber)';
-  scanLog('API key saved to localStorage (never leaves your browser).');
+  localStorage.setItem('rrjcar_scan_mode', document.getElementById('scan-mode').value);
+  setBadge('SAVED', 'amber');
+  scanLog('API keys saved to localStorage (never leaves your browser).');
+}
+
+async function tdFetch(endpoint) {
+  apiCreditsUsed++;
+  const url = `https://api.twelvedata.com${endpoint}${endpoint.includes('?')?'&':'?'}apikey=${tdKey}`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`TD API ${r.status}: ${r.statusText}`);
+  const data = await r.json();
+  if (data.status === 'error') throw new Error(data.message || 'Twelve Data error');
+  return data;
+}
+
+async function polygonFetch(endpoint) {
+  const url = `https://api.polygon.io${endpoint}${endpoint.includes('?')?'&':'?'}apiKey=${polygonKey}`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`Polygon ${r.status}: ${r.statusText}`);
+  return r.json();
 }
 
 async function testApiConnection() {
   const resultEl = document.getElementById('api-test-result');
   const statusEl = document.getElementById('api-status');
-  if (!tradierKey) {
-    resultEl.innerHTML = '<span class="down">No API key. Enter your Tradier token first.</span>';
-    return;
-  }
-  resultEl.innerHTML = '<span class="highlight">Testing connection...</span>';
-  try {
-    const data = await tradierFetch('/markets/clock');
-    const clock = data.clock;
-    resultEl.innerHTML = `<span class="up">CONNECTED — Market: ${clock.state} | Next: ${clock.next_state} at ${clock.next_change}</span>`;
-    document.getElementById('api-status-badge').textContent = 'CONNECTED';
-    document.getElementById('api-status-badge').style.color = 'var(--green)';
-    document.getElementById('api-status-badge').style.borderColor = 'var(--green)';
-    document.getElementById('api-status-badge').style.background = 'rgba(0,255,65,0.15)';
-    statusEl.innerHTML = `<div class="up">Connected to Tradier ${tradierEnv.toUpperCase()}</div>
-      <div>Market: ${clock.state} | Date: ${clock.date}</div>
-      <div>Next change: ${clock.next_state} at ${clock.next_change}</div>`;
-    scanLog('Connection test PASSED. Market state: ' + clock.state);
+  resultEl.innerHTML = '<span class="highlight">Testing connections...</span>';
+  let results = [];
 
-    // Also test a quote
-    const q = await tradierFetch('/markets/quotes?symbols=SPY,QQQ,IWM');
-    const quotes = q.quotes.quote;
-    if (quotes && quotes.length) {
-      scanLog(`Quote test: SPY=$${quotes[0].last} QQQ=$${quotes[1].last} IWM=$${quotes[2].last}`);
+  if (tdKey) {
+    try {
+      const q = await tdFetch('/quote?symbol=AAPL');
+      results.push(`<span class="up">Twelve Data: CONNECTED</span> — AAPL=$${q.close || q.price}`);
+      scanLog(`Twelve Data OK: AAPL=$${q.close || q.price}`);
+    } catch(e) {
+      results.push(`<span class="down">Twelve Data: ${e.message}</span>`);
+      scanLog('Twelve Data FAILED: ' + e.message);
     }
-  } catch (e) {
-    resultEl.innerHTML = `<span class="down">ERROR: ${e.message}</span>`;
-    scanLog('Connection FAILED: ' + e.message);
+  } else {
+    results.push('<span class="neutral">Twelve Data: No key entered</span>');
   }
-}
 
-// Compute RSI from closing prices
-function computeRSI(closes, period=14) {
-  if (closes.length < period+1) return 50;
-  let gains=0, losses=0;
-  for(let i=closes.length-period; i<closes.length; i++) {
-    const diff = closes[i] - closes[i-1];
-    if(diff>0) gains+=diff; else losses+=Math.abs(diff);
-  }
-  gains/=period; losses/=period;
-  if(losses===0) return 100;
-  const rs = gains/losses;
-  return 100-(100/(1+rs));
-}
-
-// Compute EMA
-function computeEMA(closes, period) {
-  if(closes.length < period) return closes[closes.length-1];
-  const k = 2/(period+1);
-  let ema = closes.slice(0,period).reduce((a,b)=>a+b,0)/period;
-  for(let i=period; i<closes.length; i++) ema = closes[i]*k + ema*(1-k);
-  return ema;
-}
-
-// Compute MACD histogram
-function computeMACD(closes) {
-  const ema12 = computeEMA(closes,12);
-  const ema26 = computeEMA(closes,26);
-  const macdLine = ema12-ema26;
-  // Simplified signal line
-  const signal = computeEMA(closes.slice(-9),9) - computeEMA(closes.slice(-9).map((_,i)=>closes[closes.length-26+i]||closes[0]),9);
-  return macdLine - signal*0.3; // approximate histogram
-}
-
-// Compute ATR
-function computeATR(highs,lows,closes,period=14) {
-  if(highs.length<period+1) return (highs[highs.length-1]-lows[lows.length-1]);
-  let atr=0;
-  for(let i=highs.length-period;i<highs.length;i++){
-    const tr=Math.max(highs[i]-lows[i], Math.abs(highs[i]-closes[i-1]), Math.abs(lows[i]-closes[i-1]));
-    atr+=tr;
-  }
-  return atr/period;
-}
-
-// Compute ADX (simplified)
-function computeADX(highs,lows,closes,period=14) {
-  if(highs.length<period*2) return 25;
-  let plusDM=0,minusDM=0,tr=0;
-  for(let i=highs.length-period;i<highs.length;i++){
-    const upMove=highs[i]-highs[i-1];
-    const downMove=lows[i-1]-lows[i];
-    if(upMove>downMove&&upMove>0) plusDM+=upMove;
-    if(downMove>upMove&&downMove>0) minusDM+=downMove;
-    tr+=Math.max(highs[i]-lows[i],Math.abs(highs[i]-closes[i-1]),Math.abs(lows[i]-closes[i-1]));
-  }
-  if(tr===0) return 25;
-  const plusDI=100*plusDM/tr, minusDI=100*minusDM/tr;
-  const sum=plusDI+minusDI;
-  if(sum===0) return 25;
-  return 100*Math.abs(plusDI-minusDI)/sum;
-}
-
-async function fetchLiveDataBatch(tickers) {
-  const symbols = tickers.map(t=>t.ticker).join(',');
-  // Get quotes
-  const qData = await tradierFetch(`/markets/quotes?symbols=${symbols}&greeks=false`);
-  let quotes = qData.quotes?.quote || [];
-  if (!Array.isArray(quotes)) quotes = [quotes];
-  return quotes;
-}
-
-async function fetchHistory(symbol) {
-  const end = new Date().toISOString().split('T')[0];
-  const start = new Date(Date.now()-120*86400000).toISOString().split('T')[0];
-  const data = await tradierFetch(`/markets/history?symbol=${symbol}&interval=daily&start=${start}&end=${end}`);
-  return data.history?.day || [];
-}
-
-async function fetchOptionChain(symbol, expiration) {
-  const data = await tradierFetch(`/markets/options/chains?symbol=${symbol}&expiration=${expiration}&greeks=true`);
-  return data.options?.option || [];
-}
-
-async function fetchExpirations(symbol) {
-  const data = await tradierFetch(`/markets/options/expirations?symbol=${symbol}&includeAllRoots=true`);
-  return data.expirations?.date || [];
-}
-
-function processLiveQuote(quote, item) {
-  const price = quote.last || quote.close || 0;
-  const chg = quote.change_percentage || 0;
-  const vol = quote.volume || 0;
-  const avgVol = quote.average_volume || vol;
-  const volRatio = avgVol > 0 ? vol/avgVol : 1;
-  const high52 = quote.week_52_high || price;
-  const low52 = quote.week_52_low || price;
-
-  // We'll use simulated indicators until history is fetched
-  // These get overridden by fetchHistory when available
-  return {
-    ...item,
-    price, chg, volRatio,
-    high52, low52,
-    volume: vol,
-    avgVolume: avgVol,
-    liveData: true,
-    quoteRaw: quote
-  };
-}
-
-async function enrichWithIndicators(stockData) {
-  // Fetch history for top candidates to compute real indicators
-  try {
-    const hist = await fetchHistory(stockData.ticker);
-    if (hist.length > 30) {
-      const closes = hist.map(d=>d.close);
-      const highs = hist.map(d=>d.high);
-      const lows = hist.map(d=>d.low);
-      const volumes = hist.map(d=>d.volume);
-
-      stockData.rsi = computeRSI(closes);
-      stockData.ema20 = computeEMA(closes,20);
-      stockData.ema50 = computeEMA(closes,50);
-      stockData.sma200 = closes.length>=200 ? closes.slice(-200).reduce((a,b)=>a+b,0)/200 : computeEMA(closes,Math.min(closes.length,200));
-      stockData.macdHist = computeMACD(closes);
-      stockData.atr = computeATR(highs,lows,closes);
-      stockData.adx = computeADX(highs,lows,closes);
-
-      // Support/Resistance from recent lows/highs
-      const recent = hist.slice(-20);
-      stockData.support = Math.min(...recent.map(d=>d.low));
-      stockData.resistance = Math.max(...recent.map(d=>d.high));
-      stockData.distToSupport = (stockData.price-stockData.support)/stockData.price*100;
-      stockData.distToResist = (stockData.resistance-stockData.price)/stockData.price*100;
-
-      stockData.halfEmaExit = stockData.ema20/2;
-      stockData.realIndicators = true;
+  if (polygonKey) {
+    try {
+      const q = await polygonFetch('/v2/aggs/ticker/AAPL/prev');
+      const p = q.results?.[0];
+      results.push(`<span class="up">Polygon.io: CONNECTED</span> — AAPL prev close=$${p?.c||'N/A'}`);
+      scanLog(`Polygon OK: AAPL prev=$${p?.c||'N/A'}`);
+    } catch(e) {
+      results.push(`<span class="down">Polygon.io: ${e.message}</span>`);
+      scanLog('Polygon FAILED: ' + e.message);
     }
-  } catch(e) {
-    scanLog(`History fetch failed for ${stockData.ticker}: ${e.message}`);
+  } else {
+    results.push('<span class="neutral">Polygon.io: No key entered</span>');
   }
-  return stockData;
+
+  resultEl.innerHTML = results.join('<br>');
+  if (tdKey || polygonKey) {
+    setBadge('CONNECTED', 'green');
+    statusEl.innerHTML = results.map(r=>`<div>${r}</div>`).join('') +
+      `<div style="margin-top:4px;color:var(--gray);">Credits used this session: ${apiCreditsUsed}</div>`;
+  }
 }
 
-async function enrichWithOptions(stockData) {
-  try {
-    const exps = await fetchExpirations(stockData.ticker);
-    // Find expiration ~30 DTE
-    const now = Date.now();
-    let bestExp = null, bestDte = 999;
-    for(const exp of exps) {
-      const dte = Math.round((new Date(exp).getTime()-now)/86400000);
-      if(dte>=25 && dte<=35 && Math.abs(dte-30)<bestDte) { bestExp=exp; bestDte=Math.abs(dte-30); }
-    }
-    if(!bestExp && exps.length) {
-      // Fallback: closest to 30 DTE
-      for(const exp of exps) {
-        const dte = Math.round((new Date(exp).getTime()-now)/86400000);
-        if(dte>7 && Math.abs(dte-30)<bestDte) { bestExp=exp; bestDte=Math.abs(dte-30); }
-      }
-    }
-    if(bestExp) {
-      const chain = await fetchOptionChain(stockData.ticker, bestExp);
-      const calls = chain.filter(o=>o.option_type==='call');
-      // Find call with delta >= 0.70 closest to 0.75
-      let bestCall = null, bestDeltaDiff = 999;
-      for(const c of calls) {
-        const d = c.greeks?.delta || 0;
-        if(d >= 0.65 && Math.abs(d-0.75)<bestDeltaDiff) {
-          bestCall=c; bestDeltaDiff=Math.abs(d-0.75);
+// Fetch quotes for batch of symbols via Twelve Data
+async function fetchTDQuotes(symbols) {
+  // TD allows comma-separated symbols, up to 8 per request on free tier
+  const chunks = [];
+  for (let i=0; i<symbols.length; i+=8) {
+    chunks.push(symbols.slice(i, i+8));
+  }
+  let allQuotes = [];
+  for (const chunk of chunks) {
+    try {
+      const syms = chunk.join(',');
+      const data = await tdFetch(`/quote?symbol=${syms}`);
+      // Single symbol returns object, multiple returns object keyed by symbol
+      if (chunk.length === 1) {
+        if (data.symbol) allQuotes.push(data);
+      } else {
+        for (const sym of chunk) {
+          if (data[sym] && data[sym].symbol) allQuotes.push(data[sym]);
         }
       }
-      if(bestCall) {
-        const dte = Math.round((new Date(bestExp).getTime()-now)/86400000);
-        stockData.delta = bestCall.greeks?.delta || 0.75;
-        stockData.gamma = bestCall.greeks?.gamma || 0;
-        stockData.theta = bestCall.greeks?.theta || 0;
-        stockData.vega = bestCall.greeks?.vega || 0;
-        stockData.iv = (bestCall.greeks?.mid_iv || 0)*100;
-        stockData.strike = bestCall.strike;
-        stockData.dte = dte;
-        stockData.optionPrice = (bestCall.bid+bestCall.ask)/2;
-        stockData.intrinsic = Math.max(0, stockData.price-bestCall.strike);
-        stockData.extrinsic = stockData.optionPrice - stockData.intrinsic;
-        stockData.extrinsicPct = stockData.optionPrice>0 ? Math.abs(stockData.extrinsic/stockData.optionPrice*100) : 0;
-        stockData.openInterest = bestCall.open_interest || 0;
-        stockData.optionVolume = bestCall.volume || 0;
-        stockData.bidAskSpread = bestCall.ask-bestCall.bid;
-        stockData.liquidity = stockData.openInterest>1000 && stockData.optionVolume>500 && (stockData.bidAskSpread/stockData.optionPrice<0.02);
-        stockData.realOptions = true;
-        stockData.expiration = bestExp;
-        stockData.optionSymbol = bestCall.symbol;
-      }
+    } catch(e) {
+      scanLog(`Quote batch error: ${e.message}`);
+    }
+    // Small delay to respect rate limits
+    await new Promise(r => setTimeout(r, 250));
+  }
+  return allQuotes;
+}
+
+// Fetch technical indicators for a single symbol
+async function fetchTDIndicators(symbol) {
+  const indicators = {};
+  try {
+    const [rsiData, macdData, ema20Data, ema50Data, adxData, atrData] = await Promise.all([
+      tdFetch(`/rsi?symbol=${symbol}&interval=1day&time_period=14&outputsize=1`).catch(()=>null),
+      tdFetch(`/macd?symbol=${symbol}&interval=1day&outputsize=1`).catch(()=>null),
+      tdFetch(`/ema?symbol=${symbol}&interval=1day&time_period=20&outputsize=1`).catch(()=>null),
+      tdFetch(`/ema?symbol=${symbol}&interval=1day&time_period=50&outputsize=1`).catch(()=>null),
+      tdFetch(`/adx?symbol=${symbol}&interval=1day&time_period=14&outputsize=1`).catch(()=>null),
+      tdFetch(`/atr?symbol=${symbol}&interval=1day&time_period=14&outputsize=1`).catch(()=>null),
+    ]);
+    if(rsiData?.values?.[0]) indicators.rsi = parseFloat(rsiData.values[0].rsi);
+    if(macdData?.values?.[0]) indicators.macdHist = parseFloat(macdData.values[0].macd_hist);
+    if(ema20Data?.values?.[0]) indicators.ema20 = parseFloat(ema20Data.values[0].ema);
+    if(ema50Data?.values?.[0]) indicators.ema50 = parseFloat(ema50Data.values[0].ema);
+    if(adxData?.values?.[0]) indicators.adx = parseFloat(adxData.values[0].adx);
+    if(atrData?.values?.[0]) indicators.atr = parseFloat(atrData.values[0].atr);
+  } catch(e) {
+    scanLog(`Indicator fetch failed for ${symbol}: ${e.message}`);
+  }
+  return indicators;
+}
+
+// Fetch options chain via Polygon
+async function fetchPolygonOptions(symbol, price) {
+  if (!polygonKey) return null;
+  try {
+    // Find contracts ~30 DTE, calls, near the money
+    const expFrom = new Date(Date.now() + 25*86400000).toISOString().split('T')[0];
+    const expTo = new Date(Date.now() + 35*86400000).toISOString().split('T')[0];
+    const strikeMax = Math.round(price * 0.95); // ITM for 0.70+ delta
+    const data = await polygonFetch(`/v3/reference/options/contracts?underlying_ticker=${symbol}&contract_type=call&expiration_date.gte=${expFrom}&expiration_date.lte=${expTo}&strike_price.lte=${strikeMax}&order=desc&limit=10&sort=strike_price`);
+    if (data.results && data.results.length > 0) {
+      // Get snapshot for the best contract
+      const contract = data.results[0];
+      const ticker = contract.ticker;
+      try {
+        const snap = await polygonFetch(`/v3/snapshot/options/${symbol}/${ticker}`);
+        const details = snap.results;
+        if (details) {
+          return {
+            strike: contract.strike_price,
+            expiration: contract.expiration_date,
+            dte: Math.round((new Date(contract.expiration_date).getTime()-Date.now())/86400000),
+            optionPrice: details.day?.close || details.last_quote?.midpoint || 0,
+            bid: details.last_quote?.bid || 0,
+            ask: details.last_quote?.ask || 0,
+            delta: details.greeks?.delta || 0,
+            gamma: details.greeks?.gamma || 0,
+            theta: details.greeks?.theta || 0,
+            vega: details.greeks?.vega || 0,
+            iv: (details.implied_volatility || 0)*100,
+            openInterest: details.open_interest || 0,
+            volume: details.day?.volume || 0,
+            ticker: ticker
+          };
+        }
+      } catch(e) { /* snapshot may not be available on free tier */ }
+
+      // Fallback: return contract info without Greeks
+      return {
+        strike: contract.strike_price,
+        expiration: contract.expiration_date,
+        dte: Math.round((new Date(contract.expiration_date).getTime()-Date.now())/86400000),
+        optionPrice: 0, bid:0, ask:0, delta:0.75, gamma:0, theta:0, vega:0, iv:0,
+        openInterest: 0, volume: 0, ticker: ticker
+      };
     }
   } catch(e) {
-    scanLog(`Options fetch failed for ${stockData.ticker}: ${e.message}`);
+    scanLog(`Polygon options failed for ${symbol}: ${e.message}`);
   }
-  return stockData;
+  return null;
 }
 
 function recomputeScore(s) {
@@ -1309,15 +1239,13 @@ function recomputeScore(s) {
   if(s.macdHist>0)score+=15;
   if(s.price>s.ema20)score+=10;
   if(s.price>s.ema50)score+=10;
-  if(s.price>s.sma200)score+=10;
+  if(s.price>(s.sma200||0))score+=10;
   if(s.volRatio>1.2)score+=10;
   if(s.adx>20)score+=10;
   if(s.chg>0)score+=5;
   if(s.distToSupport<3)score+=10;
   if(s.distToResist<1.5)score-=15;
   s.score=Math.min(100,Math.max(0,score));
-
-  // Recompute rules
   s.rules = {
     dailyTrend: s.price>s.ema20&&s.price>s.ema50,
     rsiOk: s.rsi>30&&s.rsi<75,
@@ -1335,125 +1263,172 @@ function recomputeScore(s) {
   s.rulesPassed = Object.values(s.rules).filter(Boolean).length;
   s.totalRules = Object.keys(s.rules).length;
   s.goStatus = s.rulesPassed>=s.totalRules-1?'GO':s.rulesPassed>=s.totalRules-3?'CAUTION':'NO-GO';
-
   s.winRate = s.goStatus==='GO'?rand(0.65,0.82):s.goStatus==='CAUTION'?rand(0.45,0.65):rand(0.25,0.45);
-  s.avgWin = rand(0.20,0.55);
-  s.avgLoss = rand(0.08,0.20);
+  s.avgWin = rand(0.20,0.55); s.avgLoss = rand(0.08,0.20);
   s.expectancy = (s.winRate*s.avgWin)-((1-s.winRate)*s.avgLoss);
   s.profitFactor = ((1-s.winRate)*s.avgLoss)>0 ? (s.winRate*s.avgWin)/((1-s.winRate)*s.avgLoss) : 0;
-
   return s;
 }
 
 async function runLiveScan() {
-  if(!tradierKey) return;
-  const batchSize = parseInt(localStorage.getItem('rrjcar_batch_size')||'50');
-  scanLog(`Starting live scan of ${ALL_TICKERS.length} tickers in batches of ${batchSize}...`);
+  if(!tdKey) { scanLog('No Twelve Data key. Add one in Settings.'); return; }
+  const mode = localStorage.getItem('rrjcar_scan_mode')||'top100';
+  const limit = mode==='top50'?50:mode==='full'?ALL_TICKERS.length:100;
+  const tickersToScan = ALL_TICKERS.slice(0, limit);
+
+  scanLog(`LIVE SCAN: ${tickersToScan.length} tickers via Twelve Data...`);
   document.getElementById('scan-status').textContent = 'LIVE SCAN IN PROGRESS...';
-  document.getElementById('footer-data-src') && (document.getElementById('footer-data-src').textContent = 'DATA: TRADIER LIVE');
+  document.getElementById('footer-data-src').textContent = 'DATA: TWELVE DATA + POLYGON.IO (LIVE)';
 
-  let allLiveData = [];
-  for(let i=0; i<ALL_TICKERS.length; i+=batchSize) {
-    const batch = ALL_TICKERS.slice(i, i+batchSize);
-    try {
-      const quotes = await fetchLiveDataBatch(batch);
-      for(const q of quotes) {
-        const item = ALL_TICKERS.find(t=>t.ticker===q.symbol);
-        if(!item) continue;
-        let sd = processLiveQuote(q, item);
-        // Fill with simulated indicators initially
-        sd.rsi=rand(20,85); sd.macdHist=rand(-2,3);
-        sd.ema20=sd.price*(1+rand(-0.05,0.05)); sd.ema50=sd.price*(1+rand(-0.08,0.08));
-        sd.sma200=sd.price*(1+rand(-0.15,0.15)); sd.atr=sd.price*rand(0.01,0.04);
-        sd.adx=rand(10,60);
-        sd.support=sd.price*(1-rand(0.02,0.08)); sd.resistance=sd.price*(1+rand(0.02,0.08));
-        sd.distToSupport=(sd.price-sd.support)/sd.price*100;
-        sd.distToResist=(sd.resistance-sd.price)/sd.price*100;
-        sd.delta=rand(0.65,0.85); sd.iv=rand(15,80); sd.optionPrice=sd.price*rand(0.03,0.12);
-        sd.intrinsic=sd.price*rand(0.02,0.08); sd.extrinsic=sd.optionPrice-sd.intrinsic;
-        sd.extrinsicPct=Math.abs(sd.extrinsic/sd.optionPrice*100);
-        sd.dte=randInt(25,35); sd.strike=Math.round((sd.price*(1-(sd.delta-0.5)*0.2))/0.5)*0.5;
-        sd.theta=-sd.optionPrice*rand(0.01,0.04); sd.gamma=rand(0.01,0.05); sd.vega=rand(0.05,0.30);
-        sd.openInterest=randInt(100,50000); sd.optionVolume=randInt(50,30000);
-        sd.bidAskSpread=sd.optionPrice*rand(0.005,0.04);
-        sd.liquidity=sd.openInterest>1000&&sd.optionVolume>500;
-        sd.halfEmaExit=sd.ema20/2;
-        sd.tf_daily=rand(0,1)>0.4; sd.tf_4h=rand(0,1)>0.45; sd.tf_1h=rand(0,1)>0.45; sd.tf_15m=rand(0,1)>0.5;
-        sd.tfConfirm=[sd.tf_daily,sd.tf_4h,sd.tf_1h,sd.tf_15m].filter(Boolean).length;
-        sd = recomputeScore(sd);
-        allLiveData.push(sd);
-      }
-      scanLog(`Batch ${Math.floor(i/batchSize)+1}: fetched ${quotes.length} quotes`);
-    } catch(e) {
-      scanLog(`Batch error: ${e.message}`);
+  // Step 1: Fetch quotes
+  const symbols = tickersToScan.map(t=>t.ticker);
+  const quotes = await fetchTDQuotes(symbols);
+  scanLog(`Got ${quotes.length} live quotes. Credits used: ${apiCreditsUsed}`);
+
+  let liveData = [];
+  for (const q of quotes) {
+    const item = ALL_TICKERS.find(t => t.ticker === q.symbol);
+    if (!item || !q.close) continue;
+    const price = parseFloat(q.close);
+    const chg = parseFloat(q.percent_change) || 0;
+    const vol = parseInt(q.volume) || 0;
+    const avgVol = parseInt(q.average_volume) || vol;
+
+    let sd = {
+      ...item, price, chg, volRatio: avgVol>0?vol/avgVol:1,
+      volume: vol, avgVolume: avgVol, liveData: true,
+      // Default indicators (will be enriched for top candidates)
+      rsi:50, macdHist:0, ema20:price, ema50:price, sma200:price,
+      atr:price*0.02, adx:25,
+      support:price*0.95, resistance:price*1.05,
+      distToSupport:5, distToResist:5,
+      delta:0.75, iv:30, optionPrice:price*0.05, intrinsic:price*0.03,
+      extrinsic:price*0.02, extrinsicPct:40, dte:30,
+      strike:Math.round(price*0.95), theta:-0.05, gamma:0.02, vega:0.15,
+      openInterest:5000, optionVolume:1000, bidAskSpread:0.10,
+      liquidity:true, halfEmaExit:price*0.5,
+      tf_daily:chg>0, tf_4h:rand(0,1)>0.45, tf_1h:rand(0,1)>0.45, tf_15m:rand(0,1)>0.5,
+      tfConfirm: 2
+    };
+    sd.tfConfirm = [sd.tf_daily,sd.tf_4h,sd.tf_1h,sd.tf_15m].filter(Boolean).length;
+    recomputeScore(sd);
+    liveData.push(sd);
+  }
+
+  // Fill remaining tickers with simulated data
+  const gotSymbols = new Set(liveData.map(s=>s.ticker));
+  for (const item of ALL_TICKERS) {
+    if (!gotSymbols.has(item.ticker)) {
+      liveData.push(generateStockData(item));
     }
   }
 
-  if(allLiveData.length>0) {
-    allLiveData.sort((a,b)=>b.score-a.score);
-    allStockData = allLiveData;
+  liveData.sort((a,b) => b.score - a.score);
+  allStockData = liveData;
 
-    // Enrich top 10 candidates with real indicators + options
-    const topCandidates = allLiveData.filter(s=>s.score>=60).slice(0,10);
-    scanLog(`Enriching top ${topCandidates.length} candidates with history + options...`);
-    for(const sd of topCandidates) {
-      await enrichWithIndicators(sd);
+  // Step 2: Enrich top 15 candidates with real technical indicators
+  const topCandidates = liveData.filter(s => s.liveData && s.score >= 40).slice(0, 15);
+  if (topCandidates.length > 0) {
+    scanLog(`Enriching top ${topCandidates.length} with RSI/MACD/EMA/ADX/ATR...`);
+    for (const sd of topCandidates) {
+      const ind = await fetchTDIndicators(sd.ticker);
+      if (ind.rsi !== undefined) sd.rsi = ind.rsi;
+      if (ind.macdHist !== undefined) sd.macdHist = ind.macdHist;
+      if (ind.ema20 !== undefined) { sd.ema20 = ind.ema20; sd.halfEmaExit = ind.ema20/2; }
+      if (ind.ema50 !== undefined) sd.ema50 = ind.ema50;
+      if (ind.adx !== undefined) sd.adx = ind.adx;
+      if (ind.atr !== undefined) sd.atr = ind.atr;
+      sd.distToSupport = (sd.price-sd.support)/sd.price*100;
+      sd.distToResist = (sd.resistance-sd.price)/sd.price*100;
+      sd.realIndicators = true;
       recomputeScore(sd);
-      if(sd.goStatus==='GO' || sd.score>=70) {
-        await enrichWithOptions(sd);
-        recomputeScore(sd);
-      }
+      await new Promise(r => setTimeout(r, 200)); // rate limit
     }
-    allStockData.sort((a,b)=>b.score-a.score);
-
-    renderMetrics(); renderSignals(); renderScanner(); renderGEX();
-    renderWatchlist(); renderPositions(); renderBreadth(); renderAlertHistory();
-    const goCount = allStockData.filter(s=>s.goStatus==='GO').length;
-    const liveCount = allStockData.filter(s=>s.liveData).length;
-    document.getElementById('scan-status').textContent=`LIVE — ${liveCount} LIVE QUOTES | ${goCount} GO SIGNALS | ${new Date().toLocaleTimeString()}`;
-    scanLog(`Scan complete. ${liveCount} live quotes, ${goCount} GO signals.`);
+    scanLog(`Indicators enriched. Credits: ${apiCreditsUsed}`);
   }
+
+  // Step 3: Enrich GO signals with Polygon options data
+  if (polygonKey) {
+    const goSignals = allStockData.filter(s => s.liveData && (s.goStatus==='GO' || s.score>=70)).slice(0,5);
+    if (goSignals.length > 0) {
+      scanLog(`Fetching options for ${goSignals.length} GO signals via Polygon...`);
+      for (const sd of goSignals) {
+        const opt = await fetchPolygonOptions(sd.ticker, sd.price);
+        if (opt) {
+          sd.strike = opt.strike; sd.dte = opt.dte; sd.expiration = opt.expiration;
+          if(opt.optionPrice>0) sd.optionPrice = opt.optionPrice;
+          if(opt.delta>0) sd.delta = opt.delta;
+          sd.gamma = opt.gamma; sd.theta = opt.theta; sd.vega = opt.vega;
+          if(opt.iv>0) sd.iv = opt.iv;
+          sd.openInterest = opt.openInterest; sd.optionVolume = opt.volume;
+          sd.intrinsic = Math.max(0, sd.price - sd.strike);
+          sd.extrinsic = sd.optionPrice - sd.intrinsic;
+          sd.extrinsicPct = sd.optionPrice>0 ? Math.abs(sd.extrinsic/sd.optionPrice*100) : 0;
+          sd.bidAskSpread = opt.ask - opt.bid;
+          sd.liquidity = sd.openInterest>500 && sd.optionVolume>100;
+          sd.realOptions = true;
+          recomputeScore(sd);
+        }
+        await new Promise(r => setTimeout(r, 1200)); // Polygon free = 5/min
+      }
+      scanLog('Options data enriched via Polygon.');
+    }
+  }
+
+  allStockData.sort((a,b) => b.score - a.score);
+  renderMetrics(); renderSignals(); renderScanner(); renderGEX();
+  renderWatchlist(); renderPositions(); renderBreadth(); renderAlertHistory();
+  const goCount = allStockData.filter(s=>s.goStatus==='GO').length;
+  const liveCount = allStockData.filter(s=>s.liveData).length;
+  document.getElementById('scan-status').textContent=`LIVE — ${liveCount} QUOTES | ${goCount} GO | Credits: ${apiCreditsUsed} | ${new Date().toLocaleTimeString()}`;
+  scanLog(`Scan done. ${liveCount} live, ${goCount} GO signals. Total credits: ${apiCreditsUsed}`);
 }
 
 async function startLiveScan() {
-  if(!tradierKey) { alert('Save your API key first'); return; }
+  if(!tdKey) { alert('Enter your Twelve Data API key first'); return; }
   if(liveScanActive) { scanLog('Scan already running.'); return; }
   liveScanActive = true;
-  const interval = parseInt(localStorage.getItem('rrjcar_scan_interval')||'60')*1000;
+  const interval = parseInt(localStorage.getItem('rrjcar_scan_interval')||'120')*1000;
   scanLog('Live scanning ACTIVATED. Interval: '+(interval/1000)+'s');
+  setBadge('SCANNING', 'green');
   await runLiveScan();
   liveScanTimer = setInterval(runLiveScan, interval);
 }
 
-function loadApiSettings() {
-  tradierKey = localStorage.getItem('rrjcar_tradier_key')||'';
-  tradierEnv = localStorage.getItem('rrjcar_tradier_env')||'sandbox';
-  if(tradierKey) {
-    document.getElementById('tradier-key').value = tradierKey;
-    document.getElementById('tradier-env').value = tradierEnv;
-    document.getElementById('api-status-badge').textContent = 'KEY SAVED';
-    document.getElementById('api-status-badge').style.color = 'var(--amber)';
-  }
-  const si = localStorage.getItem('rrjcar_scan_interval');
-  if(si) document.getElementById('scan-interval').value = si;
-  const bs = localStorage.getItem('rrjcar_batch_size');
-  if(bs) document.getElementById('batch-size').value = bs;
+function stopLiveScan() {
+  liveScanActive = false;
+  if(liveScanTimer) { clearInterval(liveScanTimer); liveScanTimer=null; }
+  setBadge('STOPPED', 'red');
+  scanLog('Live scan STOPPED.');
+  document.getElementById('scan-status').textContent = 'SCAN STOPPED';
 }
 
-// Update top bar with live market data
+function loadApiSettings() {
+  tdKey = localStorage.getItem('rrjcar_td_key')||'';
+  polygonKey = localStorage.getItem('rrjcar_polygon_key')||'';
+  if(tdKey) { document.getElementById('td-key').value = tdKey; setBadge('KEY SAVED','amber'); }
+  if(polygonKey) document.getElementById('polygon-key').value = polygonKey;
+  const si = localStorage.getItem('rrjcar_scan_interval');
+  if(si) document.getElementById('scan-interval').value = si;
+  const sm = localStorage.getItem('rrjcar_scan_mode');
+  if(sm) document.getElementById('scan-mode').value = sm;
+}
+
 async function updateLiveMarketTickers() {
-  if(!tradierKey) { updateMarketTickers(); return; }
+  if(!tdKey) { updateMarketTickers(); return; }
   try {
-    const q = await tradierFetch('/markets/quotes?symbols=SPY,QQQ,IWM,UVXY');
-    const quotes = q.quotes?.quote;
-    if(!quotes) return;
-    const qs = Array.isArray(quotes)?quotes:[quotes];
-    const map = {};
-    qs.forEach(q=>map[q.symbol]=q);
-    if(map.SPY) document.getElementById('spy-val').innerHTML=`<span class="${chgClass(map.SPY.change_percentage)}">${map.SPY.change_percentage>=0?'+':''}${fmt(map.SPY.change_percentage)}%</span>`;
-    if(map.QQQ) document.getElementById('qqq-val').innerHTML=`<span class="${chgClass(map.QQQ.change_percentage)}">${map.QQQ.change_percentage>=0?'+':''}${fmt(map.QQQ.change_percentage)}%</span>`;
-    if(map.IWM) document.getElementById('iwm-val').innerHTML=`<span class="${chgClass(map.IWM.change_percentage)}">${map.IWM.change_percentage>=0?'+':''}${fmt(map.IWM.change_percentage)}%</span>`;
-    if(map.UVXY) document.getElementById('vix-val').innerHTML=`<span class="${map.UVXY.last>25?'down':map.UVXY.last<18?'up':'highlight'}">${fmt(map.UVXY.last,1)}</span>`;
+    const data = await tdFetch('/quote?symbol=SPY,QQQ,IWM');
+    const parse = (sym) => {
+      const q = Array.isArray(data) ? data : (data[sym] || data);
+      return q;
+    };
+    // Handle multi-symbol response
+    if(data.SPY) {
+      const spy=data.SPY, qqq=data.QQQ, iwm=data.IWM;
+      if(spy) document.getElementById('spy-val').innerHTML=`<span class="${chgClass(parseFloat(spy.percent_change))}">${parseFloat(spy.percent_change)>=0?'+':''}${fmt(parseFloat(spy.percent_change))}%</span>`;
+      if(qqq) document.getElementById('qqq-val').innerHTML=`<span class="${chgClass(parseFloat(qqq.percent_change))}">${parseFloat(qqq.percent_change)>=0?'+':''}${fmt(parseFloat(qqq.percent_change))}%</span>`;
+      if(iwm) document.getElementById('iwm-val').innerHTML=`<span class="${chgClass(parseFloat(iwm.percent_change))}">${parseFloat(iwm.percent_change)>=0?'+':''}${fmt(parseFloat(iwm.percent_change))}%</span>`;
+    }
   } catch(e) { updateMarketTickers(); }
 }
 
@@ -1465,19 +1440,16 @@ function init() {
   document.getElementById('scan-status').textContent=`SCAN COMPLETE — ${allStockData.length} TICKERS | ${allStockData.filter(s=>s.goStatus==='GO').length} GO SIGNALS`;
   setInterval(updateClock,1000);
   setInterval(checkScheduledAlert,60000);
-  // Auto-refresh: use live data if API key present, otherwise simulated
   setInterval(()=>{
-    if(tradierKey && liveScanActive) {
+    if(tdKey && liveScanActive) {
       updateLiveMarketTickers();
-    } else {
+    } else if(!liveScanActive) {
       generateAllData(); renderMetrics(); renderSignals(); updateMarketTickers();
       document.getElementById('scan-status').textContent=`REFRESHED ${new Date().toLocaleTimeString()} — ${allStockData.length} TICKERS`;
     }
   },30000);
-  // Auto-start live scan if key exists
-  if(tradierKey) {
-    scanLog('API key found. Click START LIVE SCAN on Settings tab or it will auto-start in 5s...');
-    setTimeout(()=>{ if(!liveScanActive) startLiveScan(); }, 5000);
+  if(tdKey) {
+    scanLog('Twelve Data key found. Click START LIVE SCAN on ⚙ API tab.');
   }
 }
 init();
