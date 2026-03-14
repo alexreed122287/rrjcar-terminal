@@ -5,7 +5,7 @@ Bloomberg Terminal-style options trading dashboard for long call signals with GO
 ## Features
 - Scans 317+ NYSE & NASDAQ tickers
 - 12-rule GO/NO-GO buy signal engine
-- Real-time Tradier API integration
+- Real-time Twelve Data + Polygon.io API integration
 - Option cost, Greeks, liquidity analysis
 - ½ EMA exit signals + bearish indicator monitoring
 - GEX levels & unusual options flow
@@ -23,24 +23,26 @@ Bloomberg Terminal-style options trading dashboard for long call signals with GO
 3. Set Source to "main" branch, root folder
 4. Your dashboard will be live at `https://yourusername.github.io/rrjcar-terminal/`
 
-### 2. Connect Tradier API
-1. Get a free API token at [developer.tradier.com](https://developer.tradier.com)
-2. Open the dashboard and go to the **⚙ API** tab
-3. Paste your token and click **SAVE & CONNECT**
-4. Click **TEST CONNECTION** to verify
-5. Click **START LIVE SCAN** for real-time data
+### 2. Connect Free APIs
+You need two free API keys:
 
-Your API key is stored only in your browser's localStorage — it never leaves your device.
+**Twelve Data** (real-time quotes + technical indicators):
+1. Sign up at [twelvedata.com](https://twelvedata.com) — free tier: 800 calls/day
+2. Copy your API key from the dashboard
 
-### 3. CORS Proxy (if needed)
-If you get CORS errors on GitHub Pages, you can use a simple proxy:
+**Polygon.io** (options chain data + Greeks):
+1. Sign up at [polygon.io](https://polygon.io) — free tier: 5 calls/min
+2. Copy your API key from the dashboard
 
-```bash
-# Install and run cors-anywhere locally
-npx cors-anywhere
-```
+**Connect to the dashboard:**
+1. Open the dashboard and go to the **⚙ API** tab
+2. Paste both API keys and click **SAVE & CONNECT**
+3. Click **TEST CONNECTION** to verify
+4. Click **START LIVE SCAN** for real-time data
 
-Or deploy a minimal Cloudflare Worker proxy.
+All API keys are stored only in your browser's localStorage — they never leave your device.
+
+Without API keys, the dashboard runs with simulated data so you can explore the interface.
 
 ## Option Criteria
 - Delta >= 0.70 (deep ITM)
