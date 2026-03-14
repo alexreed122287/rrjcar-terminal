@@ -135,6 +135,26 @@ tr:hover td { background:rgba(0,255,65,0.03); }
   .signal-body { grid-template-columns:1fr 1fr; }
 }
 
+.filter-section { margin-top:12px; padding:8px; background:var(--bg3); border:1px solid var(--border); border-radius:2px; }
+.filter-section .filter-title { color:var(--amber); font-size:9px; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
+.range-wrap { display:flex; align-items:center; gap:8px; margin:6px 0; }
+.range-wrap input[type=range] { flex:1; -webkit-appearance:none; height:4px; background:var(--bg4); border-radius:2px; outline:none; }
+.range-wrap input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--green); cursor:pointer; border:2px solid var(--bg); }
+.range-val { color:var(--green); font-weight:600; min-width:50px; text-align:center; font-size:11px; }
+.sector-grid { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:6px; }
+.sector-chk { display:flex; align-items:center; gap:4px; font-size:9px; color:var(--white); cursor:pointer; padding:2px 4px; border-radius:2px; }
+.sector-chk:hover { background:var(--bg4); }
+.sector-chk input { accent-color:var(--green); }
+.rank-badge { display:inline-flex; align-items:center; gap:3px; padding:1px 6px; border-radius:2px; font-size:8px; font-weight:700; letter-spacing:0.5px; white-space:nowrap; }
+.rank-vstrong { background:rgba(0,255,65,0.25); color:#00ff41; border:1px solid #00ff41; text-shadow:0 0 6px #00ff41; }
+.rank-strong { background:rgba(0,255,65,0.15); color:#00cc33; border:1px solid #00cc33; }
+.rank-maybe { background:rgba(255,176,0,0.2); color:#ffb000; border:1px solid #ffb000; }
+.rank-meh { background:rgba(255,176,0,0.1); color:#cc8800; border:1px solid #665500; }
+.rank-no { background:rgba(255,51,51,0.1); color:#ff6666; border:1px solid #993333; }
+.rank-donteven { background:rgba(255,51,51,0.2); color:#ff3333; border:1px solid #cc2222; }
+.rank-hellnaw { background:rgba(255,0,0,0.3); color:#ff0000; border:1px solid #ff0000; text-shadow:0 0 6px #ff0000; animation:hellnaw-pulse 1.5s infinite; }
+@keyframes hellnaw-pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+
 body::after {
   content:'';position:fixed;top:0;left:0;right:0;bottom:0;
   background:repeating-linear-gradient(0deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 1px, transparent 1px, transparent 2px);
@@ -184,8 +204,8 @@ body::after {
 <!-- BUY SIGNALS -->
 <div class="tab-content active" id="tab-signals">
   <div class="metrics-row">
-    <div class="metric-box"><div class="val up" id="m-signals">0</div><div class="lbl">Active Signals</div></div>
-    <div class="metric-box"><div class="val highlight" id="m-go">0</div><div class="lbl">GO Confirmed</div></div>
+    <div class="metric-box"><div class="val up" id="m-signals">0</div><div class="lbl">Buy Signals</div></div>
+    <div class="metric-box"><div class="val highlight" id="m-go">0</div><div class="lbl">V.Strong / Strong</div></div>
     <div class="metric-box"><div class="val cyan" id="m-winrate">0%</div><div class="lbl">Hist Win Rate</div></div>
     <div class="metric-box"><div class="val purple" id="m-expect">0</div><div class="lbl">Expectancy</div></div>
     <div class="metric-box"><div class="val up" id="m-pf">0</div><div class="lbl">Profit Factor</div></div>
@@ -209,7 +229,7 @@ body::after {
     <div class="panel-title">FULL MARKET SCANNER — NYSE &amp; NASDAQ <span class="badge badge-amber" id="scanner-total">0 TICKERS</span></div>
     <div style="max-height:calc(100vh - 120px); overflow-y:auto;">
       <table><thead><tr>
-        <th>Ticker</th><th>Price</th><th>Chg%</th><th>RSI</th><th>MACD</th><th>EMA20</th><th>VolR</th><th>Sector</th><th>Signal</th><th>Score</th><th>GO/NO-GO</th>
+        <th>Ticker</th><th>Price</th><th>Chg%</th><th>RSI</th><th>MACD</th><th>EMA20</th><th>VolR</th><th>Sector</th><th>Signal</th><th>Score</th><th>Confidence</th>
       </tr></thead><tbody id="scanner-body"></tbody></table>
     </div>
   </div>
@@ -374,11 +394,38 @@ body::after {
             <option value="full">Full 317 Tickers (uses more credits)</option>
           </select>
         </label>
+        <div class="filter-section">
+          <div class="filter-title">PRICE RANGE FILTER</div>
+          <div style="color:var(--gray);font-size:8px;margin-bottom:4px;">Only scan/show tickers within this price range</div>
+          <div class="range-wrap">
+            <span class="range-val" id="price-min-val">$1</span>
+            <input type="range" id="price-min" min="1" max="2000" value="1" oninput="updatePriceFilter()">
+            <span style="color:var(--gray);">TO</span>
+            <input type="range" id="price-max" min="1" max="2000" value="2000" oninput="updatePriceFilter()">
+            <span class="range-val" id="price-max-val">$2000</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:4px;">
+            <button class="btn btn-green" onclick="setPricePreset(1,50)" style="padding:2px 8px;font-size:8px;">$1-$50</button>
+            <button class="btn btn-green" onclick="setPricePreset(1,100)" style="padding:2px 8px;font-size:8px;">$1-$100</button>
+            <button class="btn btn-green" onclick="setPricePreset(50,200)" style="padding:2px 8px;font-size:8px;">$50-$200</button>
+            <button class="btn btn-green" onclick="setPricePreset(100,500)" style="padding:2px 8px;font-size:8px;">$100-$500</button>
+            <button class="btn btn-amber" onclick="setPricePreset(1,2000)" style="padding:2px 8px;font-size:8px;">ALL</button>
+          </div>
+        </div>
+        <div class="filter-section">
+          <div class="filter-title">SECTOR FILTER <span style="color:var(--gray);font-size:8px;margin-left:6px;">Uncheck to exclude</span></div>
+          <div style="display:flex;gap:6px;margin-bottom:4px;">
+            <button class="btn btn-green" onclick="toggleAllSectors(true)" style="padding:2px 8px;font-size:8px;">SELECT ALL</button>
+            <button class="btn btn-amber" onclick="toggleAllSectors(false)" style="padding:2px 8px;font-size:8px;">DESELECT ALL</button>
+          </div>
+          <div class="sector-grid" id="sector-filters"></div>
+        </div>
         <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-green" onclick="saveApiKeys()">SAVE KEYS</button>
           <button class="btn btn-amber" onclick="testApiConnection()">TEST CONNECTION</button>
           <button class="btn btn-green" onclick="startLiveScan()">START LIVE SCAN</button>
           <button class="btn btn-amber" onclick="stopLiveScan()" style="border-color:var(--red-dim);color:var(--red);">STOP SCAN</button>
+          <button class="btn btn-green" onclick="applyFiltersAndRescan()">APPLY FILTERS</button>
         </div>
         <div id="api-test-result" style="margin-top:8px;font-size:10px;"></div>
       </div>
@@ -449,7 +496,6 @@ body::after {
 
 const TICKERS = {
   'Technology': ['AAPL','MSFT','NVDA','GOOG','GOOGL','META','AVGO','ADBE','CRM','AMD','INTC','CSCO','ORCL','TXN','QCOM','AMAT','MU','NOW','PANW','LRCX','KLAC','SNPS','CDNS','MRVL','FTNT','CRWD','DDOG','ZS','SNOW','NET','PLTR','SHOP','SQ','UBER','ABNB','DASH','COIN','RBLX','TWLO','OKTA','ZM','HUBS','WDAY','TEAM','VEEV','ANSS','KEYS','MPWR','ON','SWKS','MCHP','ADI','NXPI','ARM','SMCI','DELL','IONQ','MSTR'],
-  'Healthcare': ['UNH','JNJ','LLY','ABBV','MRK','PFE','TMO','ABT','DHR','BMY','AMGN','GILD','ISRG','VRTX','REGN','MDT','SYK','BDX','ZTS','EW','DXCM','IDXX','MRNA','BIIB','ILMN','A','IQV','ALGN','HOLX','PODD','INCY','EXAS','HALO','NBIX','SRPT','IONS','ALNY'],
   'Finance': ['JPM','V','MA','BAC','WFC','GS','MS','AXP','BLK','SCHW','C','USB','PNC','TFC','COF','ICE','CME','MCO','SPGI','MMC','AIG','MET','PRU','ALL','TRV','CB','AFL','FITB','KEY','CFG','RF','HBAN','MTB','DFS','SYF','ALLY','SOFI','HOOD'],
   'Consumer': ['AMZN','TSLA','HD','MCD','NKE','SBUX','LOW','TJX','TGT','ROST','CMG','YUM','DPZ','ORLY','AZO','BKNG','MAR','HLT','RCL','LVS','WYNN','MGM','DRI','DECK','LULU','GPS','ANF','FIVE','DLTR','DG','KR','COST','WMT','RIVN','LCID'],
   'Energy': ['XOM','CVX','COP','SLB','EOG','MPC','PSX','VLO','OXY','DVN','FANG','HAL','HES','KMI','WMB','OKE','ET','LNG','AR','RRC','EQT','CTRA','MRO','APA'],
@@ -470,6 +516,97 @@ function fmt(n,d=2){return n.toFixed(d);}
 function fmtK(n){return n>=1000?(n/1000).toFixed(1)+'K':n.toString();}
 function chgClass(v){return v>=0?'up':'down';}
 function goClass(s){return s==='GO'?'go-go':s==='CAUTION'?'go-caution':'go-nogo';}
+
+// ============================================================
+// CONFIDENCE RANKING SYSTEM
+// ============================================================
+const RANK_LEVELS = [
+  { min:90, label:'VERY STRONG BUY', cls:'rank-vstrong', short:'VS-BUY' },
+  { min:75, label:'STRONG BUY',      cls:'rank-strong',  short:'S-BUY' },
+  { min:60, label:'MAYBE',           cls:'rank-maybe',   short:'MAYBE' },
+  { min:45, label:'MEH',             cls:'rank-meh',     short:'MEH' },
+  { min:30, label:'NO',              cls:'rank-no',       short:'NO' },
+  { min:15, label:"DON'T EVEN",     cls:'rank-donteven', short:'DONT' },
+  { min:0,  label:'AW HELL NAW!',   cls:'rank-hellnaw',  short:'HELL NAW' }
+];
+function getRank(score) { return RANK_LEVELS.find(r => score >= r.min) || RANK_LEVELS[RANK_LEVELS.length-1]; }
+function rankBadge(score) { const r=getRank(score); return `<span class="rank-badge ${r.cls}">${r.label}</span>`; }
+function rankBadgeShort(score) { const r=getRank(score); return `<span class="rank-badge ${r.cls}">${r.short}</span>`; }
+
+// ============================================================
+// FILTER STATE
+// ============================================================
+let filterPriceMin = 1;
+let filterPriceMax = 2000;
+let filterSectors = {};
+// Initialize sector filters (Healthcare excluded — removed from universe)
+Object.keys(TICKERS).forEach(s => { filterSectors[s] = true; });
+
+function loadFilterSettings() {
+  const saved = JSON.parse(localStorage.getItem('rrjcar_filters')||'{}');
+  if(saved.priceMin !== undefined) filterPriceMin = saved.priceMin;
+  if(saved.priceMax !== undefined) filterPriceMax = saved.priceMax;
+  if(saved.sectors) filterSectors = saved.sectors;
+  // Update UI
+  const minEl=document.getElementById('price-min'), maxEl=document.getElementById('price-max');
+  if(minEl){minEl.value=filterPriceMin; document.getElementById('price-min-val').textContent='$'+filterPriceMin;}
+  if(maxEl){maxEl.value=filterPriceMax; document.getElementById('price-max-val').textContent='$'+filterPriceMax;}
+  renderSectorFilters();
+}
+
+function saveFilterSettings() {
+  localStorage.setItem('rrjcar_filters', JSON.stringify({
+    priceMin: filterPriceMin,
+    priceMax: filterPriceMax,
+    sectors: filterSectors
+  }));
+}
+
+function updatePriceFilter() {
+  let mn=parseInt(document.getElementById('price-min').value);
+  let mx=parseInt(document.getElementById('price-max').value);
+  if(mn>mx){const t=mn;mn=mx;mx=t;document.getElementById('price-min').value=mn;document.getElementById('price-max').value=mx;}
+  filterPriceMin=mn; filterPriceMax=mx;
+  document.getElementById('price-min-val').textContent='$'+mn;
+  document.getElementById('price-max-val').textContent='$'+mx;
+}
+
+function setPricePreset(mn,mx) {
+  filterPriceMin=mn; filterPriceMax=mx;
+  document.getElementById('price-min').value=mn;
+  document.getElementById('price-max').value=mx;
+  document.getElementById('price-min-val').textContent='$'+mn;
+  document.getElementById('price-max-val').textContent='$'+mx;
+}
+
+function renderSectorFilters() {
+  const el=document.getElementById('sector-filters');
+  if(!el)return;
+  el.innerHTML = Object.keys(TICKERS).map(sec =>
+    `<label class="sector-chk"><input type="checkbox" ${filterSectors[sec]?'checked':''} onchange="filterSectors['${sec}']=this.checked;"> ${sec} <span style="color:var(--gray);">(${TICKERS[sec].length})</span></label>`
+  ).join('');
+}
+
+function toggleAllSectors(on) {
+  Object.keys(TICKERS).forEach(s=>{filterSectors[s]=on;});
+  renderSectorFilters();
+}
+
+function applyFiltersAndRescan() {
+  saveFilterSettings();
+  generateAllData();
+  renderMetrics(); renderSignals(); renderScanner(); renderGEX();
+  renderWatchlist(); renderPositions(); renderBreadth(); renderAlertHistory();
+  document.getElementById('scan-status').textContent=`FILTERS APPLIED — ${allStockData.length} TICKERS | ${new Date().toLocaleTimeString()}`;
+}
+
+function getFilteredTickers() {
+  return ALL_TICKERS.filter(item => filterSectors[item.sector] !== false);
+}
+
+function applyPriceFilter(data) {
+  return data.filter(s => s.price >= filterPriceMin && s.price <= filterPriceMax);
+}
 
 function generateStockData(item) {
   const price = item.sector==='Technology'?rand(20,800):item.sector==='Finance'?rand(15,500):rand(10,400);
@@ -567,14 +704,19 @@ let allStockData = [];
 let selectedSignal = null;
 
 function generateAllData() {
-  allStockData = ALL_TICKERS.map(generateStockData);
-  allStockData.sort((a,b) => b.score - a.score);
+  const filtered = getFilteredTickers();
+  let data = filtered.map(generateStockData);
+  data = applyPriceFilter(data);
+  data.sort((a,b) => b.score - a.score);
+  allStockData = data;
 }
 
 function renderMetrics() {
-  const signals = allStockData.filter(s => s.goStatus==='GO');
-  document.getElementById('m-signals').textContent = signals.length;
-  document.getElementById('m-go').textContent = signals.length;
+  const vsBuy = allStockData.filter(s => s.score>=90).length;
+  const sBuy = allStockData.filter(s => s.score>=75 && s.score<90).length;
+  const signals = allStockData.filter(s => s.score>=75);
+  document.getElementById('m-signals').textContent = vsBuy+sBuy;
+  document.getElementById('m-go').textContent = vsBuy+' VS / '+sBuy+' S';
   const avgWr = signals.length ? signals.reduce((a,s)=>a+s.winRate,0)/signals.length*100 : 0;
   document.getElementById('m-winrate').textContent = fmt(avgWr,1)+'%';
   const avgExp = signals.length ? signals.reduce((a,s)=>a+s.expectancy,0)/signals.length : 0;
@@ -585,25 +727,34 @@ function renderMetrics() {
 }
 
 function renderSignals() {
-  const signals = allStockData.filter(s => s.goStatus==='GO').slice(0,30);
-  document.getElementById('signal-count').textContent = signals.length+' ACTIVE';
+  // Sort ALL data by score descending, then show top results with rank
+  allStockData.sort((a,b) => b.score - a.score);
+  const signals = allStockData.filter(s => s.score >= 30).slice(0,40);
+  const goCount = allStockData.filter(s => s.goStatus==='GO').length;
+  document.getElementById('signal-count').textContent = goCount+' GO | '+signals.length+' RANKED';
   let html = '';
   signals.forEach((s,i) => {
-    const isTop = i<5;
-    html += `<div class="signal-card ${isTop?'top-pick':''}" onclick="selectSignal('${s.ticker}')">
+    const rank = getRank(s.score);
+    const isTop = rank.min >= 75;
+    html += `<div class="signal-card ${isTop?'top-pick':''}" onclick="selectSignal('${s.ticker}')" style="${rank.min>=90?'border-color:var(--green);box-shadow:0 0 12px rgba(0,255,65,0.2);':''}">
       <div class="signal-header">
         <div>
           <span class="signal-ticker">${s.ticker}</span>
           <span style="color:var(--gray);font-size:9px;margin-left:6px;">${s.sector}</span>
-          ${isTop?'<span class="badge badge-green" style="margin-left:4px;">TOP PICK</span>':''}
+          <span style="margin-left:4px;">${rankBadge(s.score)}</span>
         </div>
         <div>
           <span class="signal-price">$${fmt(s.price)}</span>
           <span class="${chgClass(s.chg)}" style="margin-left:4px;">${s.chg>=0?'+':''}${fmt(s.chg)}%</span>
         </div>
       </div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+        <span style="color:var(--gray);font-size:8px;">RANK #${i+1}</span>
+        <span style="color:var(--amber);font-size:9px;font-weight:600;">SCORE: ${s.score}/100</span>
+        <span class="go-indicator ${goClass(s.goStatus)}" style="font-size:8px;">${s.goStatus}</span>
+      </div>
       <div class="signal-body">
-        <div class="signal-stat"><div class="lbl">Score</div><div class="val highlight">${s.score}/100</div></div>
+        <div class="signal-stat"><div class="lbl">Confidence</div><div class="val">${rankBadgeShort(s.score)}</div></div>
         <div class="signal-stat"><div class="lbl">Win Rate</div><div class="val up">${fmt(s.winRate*100,1)}%</div></div>
         <div class="signal-stat"><div class="lbl">Expectancy</div><div class="val cyan">$${fmt(s.expectancy)}</div></div>
         <div class="signal-stat"><div class="lbl">Profit Factor</div><div class="val purple">${fmt(s.profitFactor)}</div></div>
@@ -611,7 +762,7 @@ function renderSignals() {
         <div class="signal-stat"><div class="lbl">Contract</div><div class="val">$${fmt(s.strike)}C ${s.dte}DTE</div></div>
         <div class="signal-stat"><div class="lbl">Delta</div><div class="val">${fmt(s.delta)}</div></div>
         <div class="signal-stat"><div class="lbl">Extrinsic</div><div class="val ${s.extrinsicPct<=30?'up':'down'}">${fmt(s.extrinsicPct)}%</div></div>
-        <div class="signal-stat"><div class="lbl">GO/NO-GO</div><div class="val"><span class="go-indicator ${goClass(s.goStatus)}">${s.goStatus}</span></div></div>
+        <div class="signal-stat"><div class="lbl">Rules</div><div class="val">${s.rulesPassed}/${s.totalRules}</div></div>
       </div>
     </div>`;
   });
@@ -650,9 +801,10 @@ function selectSignal(ticker) {
         <div><span style="font-size:20px;font-weight:700;color:var(--amber);">${s.ticker}</span><span style="color:var(--gray);margin-left:8px;">${s.sector}</span></div>
         <div><span style="font-size:16px;">$${fmt(s.price)}</span><span class="${chgClass(s.chg)}" style="margin-left:6px;">${s.chg>=0?'+':''}${fmt(s.chg)}%</span></div>
       </div>
-      <div style="display:flex;gap:8px;margin-bottom:8px;">
-        <span class="go-indicator ${goClass(s.goStatus)}" style="font-size:12px;padding:2px 12px;">${s.goStatus} — ${s.rulesPassed}/${s.totalRules} RULES</span>
-        <span class="go-indicator go-go">SCORE: ${s.score}/100</span>
+      <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center;">
+        ${rankBadge(s.score)}
+        <span class="go-indicator ${goClass(s.goStatus)}" style="font-size:11px;padding:2px 10px;">${s.goStatus} — ${s.rulesPassed}/${s.totalRules} RULES</span>
+        <span style="color:var(--amber);font-size:12px;font-weight:700;">SCORE: ${s.score}/100</span>
       </div>
       ${rulesHtml}
       <div style="margin-top:12px;"><div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">MULTI-TIMEFRAME</div>
@@ -714,15 +866,14 @@ function renderScanner() {
   document.getElementById('scanner-total').textContent = allStockData.length+' TICKERS';
   let html = '';
   allStockData.forEach(s => {
-    const sig = s.goStatus==='GO'?'<span class="up">BUY</span>':s.goStatus==='CAUTION'?'<span class="highlight">WATCH</span>':'<span class="neutral">—</span>';
     html += `<tr><td class="highlight">${s.ticker}</td><td>$${fmt(s.price)}</td><td class="${chgClass(s.chg)}">${s.chg>=0?'+':''}${fmt(s.chg)}%</td>
       <td class="${s.rsi>70?'down':s.rsi<30?'up':'neutral'}">${fmt(s.rsi,1)}</td>
       <td class="${s.macdHist>0?'up':'down'}">${fmt(s.macdHist,3)}</td>
       <td class="${s.price>s.ema20?'up':'down'}">$${fmt(s.ema20)}</td>
       <td class="${s.volRatio>1.5?'up':'neutral'}">${fmt(s.volRatio,1)}x</td>
       <td style="color:var(--gray);font-size:9px;">${s.sector}</td>
-      <td>${sig}</td><td class="${s.score>=70?'up':s.score>=40?'highlight':'down'}">${s.score}</td>
-      <td><span class="go-indicator ${goClass(s.goStatus)}">${s.goStatus}</span></td></tr>`;
+      <td>${rankBadgeShort(s.score)}</td><td class="${s.score>=70?'up':s.score>=40?'highlight':'down'}">${s.score}</td>
+      <td>${rankBadge(s.score)}</td></tr>`;
   });
   document.getElementById('scanner-body').innerHTML = html;
 }
@@ -760,17 +911,17 @@ function renderWatchlist() {
   if(tmr.getDay()===6)tmr.setDate(tmr.getDate()+2);
   document.getElementById('wl-date').textContent = tmr.toLocaleDateString();
 
-  const topPicks = allStockData.filter(s=>s.goStatus==='GO'||(s.goStatus==='CAUTION'&&s.score>=55)).slice(0,20);
+  const topPicks = allStockData.filter(s=>s.score>=45).slice(0,20);
   let html = '';
   topPicks.forEach((s,i) => {
     html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px;border-bottom:1px solid var(--border);">
       <div style="display:flex;align-items:center;gap:8px;">
         <span style="color:var(--amber);font-weight:700;width:20px;">#${i+1}</span>
-        <div><div><span class="highlight" style="font-weight:600;">${s.ticker}</span> <span style="color:var(--gray);font-size:9px;">${s.sector}</span></div>
+        <div><div><span class="highlight" style="font-weight:600;">${s.ticker}</span> <span style="color:var(--gray);font-size:9px;">${s.sector}</span> ${rankBadgeShort(s.score)}</div>
           <div style="font-size:9px;color:var(--gray);">Score: ${s.score} | WR: ${fmt(s.winRate*100,0)}% | Exp: $${fmt(s.expectancy)} | Cost: $${fmt(s.optionPrice*100)}/ctr</div></div>
       </div>
       <div style="text-align:right;"><div>$${fmt(s.price)} <span class="${chgClass(s.chg)}">${s.chg>=0?'+':''}${fmt(s.chg)}%</span></div>
-        <div><span class="go-indicator ${goClass(s.goStatus)}">${s.goStatus}</span></div></div>
+        <div>${rankBadge(s.score)}</div></div>
     </div>`;
   });
   document.getElementById('watchlist-body').innerHTML = html;
@@ -1066,8 +1217,9 @@ function saveApiKeys() {
   if (polygonKey) localStorage.setItem('rrjcar_polygon_key', polygonKey);
   localStorage.setItem('rrjcar_scan_interval', document.getElementById('scan-interval').value);
   localStorage.setItem('rrjcar_scan_mode', document.getElementById('scan-mode').value);
+  saveFilterSettings();
   setBadge('SAVED', 'amber');
-  scanLog('API keys saved to localStorage (never leaves your browser).');
+  scanLog('API keys + filters saved to localStorage (never leaves your browser).');
 }
 
 async function tdFetch(endpoint) {
@@ -1273,8 +1425,9 @@ function recomputeScore(s) {
 async function runLiveScan() {
   if(!tdKey) { scanLog('No Twelve Data key. Add one in Settings.'); return; }
   const mode = localStorage.getItem('rrjcar_scan_mode')||'top100';
-  const limit = mode==='top50'?50:mode==='full'?ALL_TICKERS.length:100;
-  const tickersToScan = ALL_TICKERS.slice(0, limit);
+  const filteredTickers = getFilteredTickers();
+  const limit = mode==='top50'?50:mode==='full'?filteredTickers.length:100;
+  const tickersToScan = filteredTickers.slice(0, limit);
 
   scanLog(`LIVE SCAN: ${tickersToScan.length} tickers via Twelve Data...`);
   document.getElementById('scan-status').textContent = 'LIVE SCAN IN PROGRESS...';
@@ -1315,14 +1468,16 @@ async function runLiveScan() {
     liveData.push(sd);
   }
 
-  // Fill remaining tickers with simulated data
+  // Fill remaining filtered tickers with simulated data
   const gotSymbols = new Set(liveData.map(s=>s.ticker));
-  for (const item of ALL_TICKERS) {
+  for (const item of getFilteredTickers()) {
     if (!gotSymbols.has(item.ticker)) {
       liveData.push(generateStockData(item));
     }
   }
 
+  // Apply price filter
+  liveData = applyPriceFilter(liveData);
   liveData.sort((a,b) => b.score - a.score);
   allStockData = liveData;
 
@@ -1433,6 +1588,7 @@ async function updateLiveMarketTickers() {
 }
 
 function init() {
+  loadFilterSettings();
   generateAllData();
   renderMetrics(); renderSignals(); renderScanner(); renderGEX();
   renderWatchlist(); renderPositions(); renderBreadth();
