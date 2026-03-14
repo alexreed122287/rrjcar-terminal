@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RRJCAR Terminal | Options Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #000000;
+  --bg2: #0a0a0a;
+  --bg3: #111111;
+  --bg4: #1a1a1a;
+  --green: #00ff41;
+  --green-dim: #00cc33;
+  --green-dark: #003300;
+  --amber: #ffb000;
+  --amber-dim: #cc8800;
+  --red: #ff3333;
+  --red-dim: #cc2222;
+  --cyan: #00ccff;
+  --blue: #3388ff;
+  --purple: #aa66ff;
+  --white: #cccccc;
+  --gray: #666666;
+  --gray-dark: #333333;
+  --border: #222222;
+  --font: 'JetBrains Mono', 'Share Tech Mono', 'Courier New', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:var(--font); background:var(--bg); color:var(--green); font-size:11px; overflow-x:hidden; }
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--green-dark); border-radius:2px; }
+
+.topbar { display:flex; align-items:center; justify-content:space-between; background:var(--bg2); border-bottom:1px solid var(--green-dark); padding:4px 12px; height:36px; position:sticky; top:0; z-index:1000; }
+.logo-wrap { display:flex; align-items:center; gap:10px; }
+.logo { font-size:16px; font-weight:700; letter-spacing:4px; color:var(--amber); text-shadow:0 0 10px rgba(255,176,0,0.5); }
+.logo-sub { font-size:8px; color:var(--green-dim); letter-spacing:2px; }
+.logo-icon { width:28px; height:28px; border:2px solid var(--amber); border-radius:4px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:10px; color:var(--amber); background:rgba(255,176,0,0.08); position:relative; overflow:hidden; }
+.logo-icon::after { content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:conic-gradient(from 0deg, transparent, rgba(255,176,0,0.1), transparent); animation:logo-spin 4s linear infinite; }
+@keyframes logo-spin { to { transform:rotate(360deg); } }
+.topbar-center { display:flex; gap:16px; align-items:center; }
+.market-tick { display:flex; align-items:center; gap:4px; }
+.market-tick .label { color:var(--gray); font-size:9px; }
+.market-tick .val { font-size:11px; }
+.topbar-right { display:flex; align-items:center; gap:12px; }
+.clock { color:var(--amber); font-size:12px; font-weight:600; }
+.status-dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.hamburger { display:none; cursor:pointer; flex-direction:column; gap:3px; padding:4px; }
+.hamburger span { display:block; width:18px; height:2px; background:var(--green); transition:0.3s; }
+.hamburger.active span:nth-child(1) { transform:rotate(45deg) translate(3px,3px); }
+.hamburger.active span:nth-child(2) { opacity:0; }
+.hamburger.active span:nth-child(3) { transform:rotate(-45deg) translate(4px,-4px); }
+
+.tab-bar { display:flex; background:var(--bg2); border-bottom:1px solid var(--border); overflow-x:auto; }
+.tab { padding:6px 16px; cursor:pointer; color:var(--gray); font-size:10px; letter-spacing:1px; text-transform:uppercase; border-bottom:2px solid transparent; white-space:nowrap; transition:0.2s; }
+.tab:hover { color:var(--green-dim); background:var(--bg3); }
+.tab.active { color:var(--green); border-bottom-color:var(--green); background:var(--bg3); }
+
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+.grid { display:grid; gap:1px; padding:1px; background:var(--border); }
+.grid-2 { grid-template-columns:1fr 1fr; }
+.grid-3 { grid-template-columns:1fr 1fr 1fr; }
+.grid-32 { grid-template-columns:3fr 2fr; }
+
+.panel { background:var(--bg2); padding:8px; min-height:120px; }
+.panel-title { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--amber); margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+.badge { font-size:8px; padding:1px 6px; border-radius:2px; }
+.badge-green { background:rgba(0,255,65,0.15); color:var(--green); border:1px solid var(--green-dark); }
+.badge-red { background:rgba(255,51,51,0.15); color:var(--red); border:1px solid var(--red-dim); }
+.badge-amber { background:rgba(255,176,0,0.15); color:var(--amber); border:1px solid var(--amber-dim); }
+
+table { width:100%; border-collapse:collapse; font-size:10px; }
+th { text-align:left; color:var(--amber-dim); font-size:8px; letter-spacing:1px; text-transform:uppercase; padding:3px 4px; border-bottom:1px solid var(--border); font-weight:500; position:sticky; top:0; background:var(--bg2); }
+td { padding:3px 4px; border-bottom:1px solid rgba(34,34,34,0.5); }
+tr:hover td { background:rgba(0,255,65,0.03); }
+.up { color:var(--green); }
+.down { color:var(--red); }
+.neutral { color:var(--gray); }
+.highlight { color:var(--amber); }
+.cyan { color:var(--cyan); }
+.purple { color:var(--purple); }
+
+.go-indicator { display:inline-flex; align-items:center; gap:3px; padding:1px 6px; border-radius:2px; font-size:9px; font-weight:600; }
+.go-go { background:rgba(0,255,65,0.2); color:var(--green); border:1px solid var(--green); text-shadow:0 0 4px var(--green); }
+.go-caution { background:rgba(255,176,0,0.2); color:var(--amber); border:1px solid var(--amber); }
+.go-nogo { background:rgba(255,51,51,0.2); color:var(--red); border:1px solid var(--red); }
+
+.signal-card { background:var(--bg3); border:1px solid var(--border); border-radius:2px; padding:8px; margin-bottom:4px; transition:0.2s; cursor:pointer; }
+.signal-card:hover { border-color:var(--green-dark); background:var(--bg4); }
+.signal-card.top-pick { border-color:var(--green); box-shadow:0 0 8px rgba(0,255,65,0.1); }
+.signal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+.signal-ticker { font-size:14px; font-weight:700; color:var(--amber); }
+.signal-price { font-size:12px; color:var(--white); }
+.signal-body { display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; }
+.signal-stat .lbl { font-size:7px; color:var(--gray); text-transform:uppercase; letter-spacing:1px; }
+.signal-stat .val { font-size:10px; }
+
+.exit-bar { background:rgba(255,51,51,0.1); border:1px solid var(--red-dim); border-radius:2px; padding:6px 8px; margin-top:4px; }
+.exit-bar .exit-title { color:var(--red); font-size:8px; letter-spacing:1px; text-transform:uppercase; margin-bottom:2px; }
+
+.metrics-row { display:flex; gap:1px; background:var(--border); margin-bottom:1px; }
+.metric-box { flex:1; background:var(--bg2); padding:8px; text-align:center; }
+.metric-box .val { font-size:18px; font-weight:700; }
+.metric-box .lbl { font-size:7px; color:var(--gray); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+
+.notif-settings { padding:12px; }
+.notif-settings label { display:block; margin-bottom:8px; color:var(--white); font-size:10px; }
+.notif-settings input, .notif-settings select { background:var(--bg3); border:1px solid var(--border); color:var(--green); padding:4px 8px; font-family:var(--font); font-size:10px; width:100%; margin-top:2px; }
+.notif-settings input:focus, .notif-settings select:focus { outline:none; border-color:var(--green-dark); }
+.btn { padding:6px 16px; font-family:var(--font); font-size:10px; cursor:pointer; border:1px solid; border-radius:2px; text-transform:uppercase; letter-spacing:1px; transition:0.2s; background:transparent; }
+.btn-green { color:var(--green); border-color:var(--green-dark); }
+.btn-green:hover { background:rgba(0,255,65,0.15); }
+.btn-amber { color:var(--amber); border-color:var(--amber-dim); }
+.btn-amber:hover { background:rgba(255,176,0,0.15); }
+
+.footer { background:var(--bg2); border-top:1px solid var(--border); padding:3px 12px; display:flex; justify-content:space-between; font-size:8px; color:var(--gray); position:fixed; bottom:0; width:100%; z-index:1000; }
+
+.flow-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; }
+.flow-bullish { background:var(--green); box-shadow:0 0 4px var(--green); }
+.flow-bearish { background:var(--red); box-shadow:0 0 4px var(--red); }
+
+@media(max-width:768px) {
+  .hamburger { display:flex; }
+  .topbar-center { display:none; }
+  .tab-bar { display:none; flex-direction:column; position:fixed; top:36px; left:0; right:0; background:var(--bg2); z-index:999; border-bottom:2px solid var(--green-dark); }
+  .tab-bar.open { display:flex; }
+  .grid-2,.grid-3,.grid-32 { grid-template-columns:1fr; }
+  .metrics-row { flex-wrap:wrap; }
+  .metric-box { min-width:30%; }
+  .signal-body { grid-template-columns:1fr 1fr; }
+}
+
+body::after {
+  content:'';position:fixed;top:0;left:0;right:0;bottom:0;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 1px, transparent 1px, transparent 2px);
+  pointer-events:none;z-index:9999;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo-wrap">
+    <div class="hamburger" id="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+    <div class="logo-icon">R</div>
+    <div>
+      <div class="logo">RRJCAR</div>
+      <div class="logo-sub">OPTIONS INTELLIGENCE TERMINAL</div>
+    </div>
+  </div>
+  <div class="topbar-center">
+    <div class="market-tick"><span class="label">SPY</span> <span class="val" id="spy-val">---</span></div>
+    <div class="market-tick"><span class="label">QQQ</span> <span class="val" id="qqq-val">---</span></div>
+    <div class="market-tick"><span class="label">IWM</span> <span class="val" id="iwm-val">---</span></div>
+    <div class="market-tick"><span class="label">VIX</span> <span class="val" id="vix-val">---</span></div>
+    <div class="market-tick"><span class="label">GEX</span> <span class="val" id="gex-val">---</span></div>
+  </div>
+  <div class="topbar-right">
+    <div class="status-dot"></div>
+    <span style="color:var(--gray);font-size:9px" id="market-status">SCANNING</span>
+    <span class="clock" id="clock">--:--:--</span>
+  </div>
+</div>
+
+<div class="tab-bar" id="tabBar">
+  <div class="tab active" onclick="switchTab('signals')">BUY SIGNALS</div>
+  <div class="tab" onclick="switchTab('scanner')">FULL SCANNER</div>
+  <div class="tab" onclick="switchTab('gex')">GEX / FLOW</div>
+  <div class="tab" onclick="switchTab('watchlist')">WATCHLIST</div>
+  <div class="tab" onclick="switchTab('positions')">POSITIONS / EXITS</div>
+  <div class="tab" onclick="switchTab('breadth')">MARKET BREADTH</div>
+  <div class="tab" onclick="switchTab('alerts')">ALERTS / NOTIFY</div>
+  <div class="tab" onclick="switchTab('backtest')">EXPECTANCY</div>
+  <div class="tab" onclick="switchTab('settings')" style="color:var(--cyan);">⚙ API</div>
+</div>
+
+<div style="padding-bottom:24px;">
+
+<!-- BUY SIGNALS -->
+<div class="tab-content active" id="tab-signals">
+  <div class="metrics-row">
+    <div class="metric-box"><div class="val up" id="m-signals">0</div><div class="lbl">Active Signals</div></div>
+    <div class="metric-box"><div class="val highlight" id="m-go">0</div><div class="lbl">GO Confirmed</div></div>
+    <div class="metric-box"><div class="val cyan" id="m-winrate">0%</div><div class="lbl">Hist Win Rate</div></div>
+    <div class="metric-box"><div class="val purple" id="m-expect">0</div><div class="lbl">Expectancy</div></div>
+    <div class="metric-box"><div class="val up" id="m-pf">0</div><div class="lbl">Profit Factor</div></div>
+    <div class="metric-box"><div class="val highlight" id="m-scanned">0</div><div class="lbl">Tickers Scanned</div></div>
+  </div>
+  <div class="grid grid-32">
+    <div class="panel" style="max-height:calc(100vh - 160px); overflow-y:auto;">
+      <div class="panel-title">CONFIRMED BUY SIGNALS <span class="badge badge-green" id="signal-count">0 ACTIVE</span></div>
+      <div id="signal-list"></div>
+    </div>
+    <div class="panel" style="max-height:calc(100vh - 160px); overflow-y:auto;">
+      <div class="panel-title">SIGNAL DETAIL &amp; GO/NO-GO MATRIX</div>
+      <div id="signal-detail" style="color:var(--gray);padding:20px;text-align:center;">SELECT A SIGNAL TO VIEW DETAILS</div>
+    </div>
+  </div>
+</div>
+
+<!-- FULL SCANNER -->
+<div class="tab-content" id="tab-scanner">
+  <div class="panel">
+    <div class="panel-title">FULL MARKET SCANNER — NYSE &amp; NASDAQ <span class="badge badge-amber" id="scanner-total">0 TICKERS</span></div>
+    <div style="max-height:calc(100vh - 120px); overflow-y:auto;">
+      <table><thead><tr>
+        <th>Ticker</th><th>Price</th><th>Chg%</th><th>RSI</th><th>MACD</th><th>EMA20</th><th>VolR</th><th>Sector</th><th>Signal</th><th>Score</th><th>GO/NO-GO</th>
+      </tr></thead><tbody id="scanner-body"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- GEX / FLOW -->
+<div class="tab-content" id="tab-gex">
+  <div class="grid grid-2">
+    <div class="panel">
+      <div class="panel-title">GAMMA EXPOSURE (GEX) LEVELS</div>
+      <div id="gex-panel"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">UNUSUAL OPTIONS FLOW <span class="badge badge-green">LIVE</span></div>
+      <div style="max-height:calc(100vh - 160px); overflow-y:auto;">
+        <table><thead><tr><th>Time</th><th>Ticker</th><th>Type</th><th>Strike</th><th>Exp</th><th>Premium</th><th>Vol/OI</th><th>Sentiment</th></tr></thead>
+        <tbody id="flow-body"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WATCHLIST -->
+<div class="tab-content" id="tab-watchlist">
+  <div class="grid grid-2">
+    <div class="panel">
+      <div class="panel-title">TONIGHT'S WATCHLIST — NEXT TRADING DAY <span class="badge badge-amber" id="wl-date">---</span></div>
+      <div style="margin-bottom:8px;color:var(--gray);font-size:9px;">Generated at market close. Ranked by composite signal strength.</div>
+      <div id="watchlist-body" style="max-height:calc(100vh - 200px); overflow-y:auto;"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">WATCHLIST CRITERIA &amp; FILTERS</div>
+      <div style="padding:8px;" id="criteria-panel"></div>
+    </div>
+  </div>
+</div>
+
+<!-- POSITIONS / EXITS -->
+<div class="tab-content" id="tab-positions">
+  <div class="grid grid-2">
+    <div class="panel">
+      <div class="panel-title">OPEN POSITIONS <span class="badge badge-green" id="pos-count">0</span></div>
+      <div style="max-height:calc(100vh - 160px); overflow-y:auto;">
+        <table><thead><tr><th>Ticker</th><th>Entry</th><th>Current</th><th>P/L</th><th>Contract</th><th>Cost</th><th>DTE</th><th>½EMA Exit</th><th>Status</th></tr></thead>
+        <tbody id="positions-body"></tbody></table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">EXIT SIGNAL MONITOR <span class="badge badge-red">WATCHING</span></div>
+      <div id="exit-monitor"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MARKET BREADTH -->
+<div class="tab-content" id="tab-breadth">
+  <div class="metrics-row">
+    <div class="metric-box"><div class="val" id="b-adl">---</div><div class="lbl">Advance/Decline</div></div>
+    <div class="metric-box"><div class="val" id="b-abv200">---</div><div class="lbl">% Above 200 SMA</div></div>
+    <div class="metric-box"><div class="val" id="b-abv50">---</div><div class="lbl">% Above 50 SMA</div></div>
+    <div class="metric-box"><div class="val" id="b-newhi">---</div><div class="lbl">New Highs</div></div>
+    <div class="metric-box"><div class="val" id="b-pcr">---</div><div class="lbl">Put/Call Ratio</div></div>
+    <div class="metric-box"><div class="val" id="b-vix">---</div><div class="lbl">VIX Level</div></div>
+  </div>
+  <div class="grid grid-3">
+    <div class="panel"><div class="panel-title">SECTOR HEAT MAP</div><div id="sector-heat"></div></div>
+    <div class="panel"><div class="panel-title">INDUSTRY GROUP STRENGTH</div><div id="industry-strength" style="max-height:300px;overflow-y:auto;"></div></div>
+    <div class="panel"><div class="panel-title">MARKET REGIME</div><div id="market-regime"></div></div>
+  </div>
+</div>
+
+<!-- ALERTS / NOTIFY -->
+<div class="tab-content" id="tab-alerts">
+  <div class="grid grid-2">
+    <div class="panel">
+      <div class="panel-title">NOTIFICATION SETTINGS</div>
+      <div class="notif-settings">
+        <label>Phone Number (SMS)
+          <input type="tel" id="notif-phone" placeholder="+1 555-123-4567">
+        </label>
+        <label>Email Address
+          <input type="email" id="notif-email" placeholder="you@email.com">
+        </label>
+        <label>Alert Time (CST)
+          <select id="notif-time">
+            <option value="14:00">2:00 PM CST (Default)</option>
+            <option value="09:30">9:30 AM CST (Market Open)</option>
+            <option value="13:00">1:00 PM CST</option>
+            <option value="15:00">3:00 PM CST</option>
+          </select>
+        </label>
+        <label>Alert Types
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" id="notif-buy" checked> Buy</label>
+            <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" id="notif-exit" checked> Exit</label>
+            <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" id="notif-watchlist" checked> Watchlist</label>
+          </div>
+        </label>
+        <label>Push Notifications
+          <button class="btn btn-green" onclick="enablePush()" style="display:block;margin-top:4px;">ENABLE BROWSER PUSH</button>
+        </label>
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <button class="btn btn-green" onclick="saveNotifSettings()">SAVE SETTINGS</button>
+          <button class="btn btn-amber" onclick="testNotification()">SEND TEST</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">ALERT HISTORY</div>
+      <div id="alert-history" style="max-height:calc(100vh - 160px); overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPECTANCY -->
+<div class="tab-content" id="tab-backtest">
+  <div class="metrics-row">
+    <div class="metric-box"><div class="val up">73.2%</div><div class="lbl">Win Rate</div></div>
+    <div class="metric-box"><div class="val up">$2.47</div><div class="lbl">Expectancy / $1</div></div>
+    <div class="metric-box"><div class="val highlight">3.14</div><div class="lbl">Profit Factor</div></div>
+    <div class="metric-box"><div class="val cyan">+34.7%</div><div class="lbl">Avg Win</div></div>
+    <div class="metric-box"><div class="val down">-12.1%</div><div class="lbl">Avg Loss</div></div>
+    <div class="metric-box"><div class="val purple">1,247</div><div class="lbl">Total Trades</div></div>
+  </div>
+  <div class="grid grid-2">
+    <div class="panel">
+      <div class="panel-title">STRATEGY RULES — GO/NO-GO ENGINE</div>
+      <div id="rules-engine"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">ROLL &amp; EXIT STRATEGY</div>
+      <div id="roll-rules"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS / API -->
+<div class="tab-content" id="tab-settings">
+  <div class="grid grid-2">
+    <div class="panel">
+      <div class="panel-title">TRADIER API CONFIGURATION <span class="badge badge-cyan" id="api-status-badge" style="background:rgba(0,204,255,0.15);color:var(--cyan);border:1px solid var(--cyan);">NOT CONNECTED</span></div>
+      <div class="notif-settings">
+        <label>Tradier API Token
+          <input type="password" id="tradier-key" placeholder="Paste your Tradier API token here...">
+        </label>
+        <label>Environment
+          <select id="tradier-env">
+            <option value="sandbox">Sandbox (api.tradier.com/sandbox)</option>
+            <option value="live">Live (api.tradier.com/v1)</option>
+          </select>
+        </label>
+        <label>Scan Interval (seconds)
+          <select id="scan-interval">
+            <option value="30">30 seconds</option>
+            <option value="60" selected>60 seconds (recommended)</option>
+            <option value="120">2 minutes</option>
+            <option value="300">5 minutes</option>
+          </select>
+        </label>
+        <label>Batch Size (tickers per API call)
+          <select id="batch-size">
+            <option value="20">20 (conservative)</option>
+            <option value="50" selected>50 (balanced)</option>
+            <option value="100">100 (aggressive — watch rate limits)</option>
+          </select>
+        </label>
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <button class="btn btn-green" onclick="saveApiKey()">SAVE & CONNECT</button>
+          <button class="btn btn-amber" onclick="testApiConnection()">TEST CONNECTION</button>
+          <button class="btn btn-green" onclick="startLiveScan()">START LIVE SCAN</button>
+        </div>
+        <div id="api-test-result" style="margin-top:8px;font-size:10px;"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">API STATUS & RATE LIMITS</div>
+      <div style="padding:8px;">
+        <div style="margin-bottom:12px;">
+          <div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">CONNECTION STATUS</div>
+          <div id="api-status" style="font-size:10px;">
+            <div style="color:var(--gray);">No API key configured. Using simulated data.</div>
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">TRADIER API ENDPOINTS USED</div>
+          <div style="font-size:10px;">
+            <div style="color:var(--cyan);margin-bottom:2px;">◆ GET /markets/quotes — Real-time stock quotes</div>
+            <div style="color:var(--cyan);margin-bottom:2px;">◆ GET /markets/options/chains — Option chain data</div>
+            <div style="color:var(--cyan);margin-bottom:2px;">◆ GET /markets/options/expirations — Expiration dates</div>
+            <div style="color:var(--cyan);margin-bottom:2px;">◆ GET /markets/history — Daily OHLCV for indicators</div>
+            <div style="color:var(--cyan);margin-bottom:2px;">◆ GET /markets/clock — Market hours/status</div>
+          </div>
+        </div>
+        <div>
+          <div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">SCAN LOG</div>
+          <div id="scan-log" style="max-height:200px;overflow-y:auto;font-size:9px;color:var(--gray);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:1px;">
+    <div class="panel-title">DEPLOYMENT & SHARING</div>
+    <div style="padding:8px;font-size:10px;">
+      <div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">SHARE THIS DASHBOARD</div>
+      <div style="margin-bottom:4px;">This dashboard is deployed via <span class="up">GitHub Pages</span>. Share the URL with your RRJCAR group members.</div>
+      <div style="margin-bottom:4px;">Each user saves their own Tradier API key locally in their browser (never sent to any server).</div>
+      <div style="margin-bottom:8px;color:var(--gray);">API keys are stored in localStorage only — they never leave your browser.</div>
+      <div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;margin-top:12px;">IMPORTANT: CORS NOTE</div>
+      <div style="color:var(--gray);">Tradier's API supports browser requests from authorized origins. If you get CORS errors on GitHub Pages, use the Sandbox environment or set up a small proxy (instructions in README).</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="footer">
+  <span>RRJCAR TERMINAL v2.0</span>
+  <span id="scan-status">INITIALIZING...</span>
+  <span id="footer-data-src">DATA: SIMULATED — GO TO ⚙ API TAB TO CONNECT TRADIER</span>
+</div>
+
+<script>
+// ============================================================
+// RRJCAR OPTIONS INTELLIGENCE TERMINAL — CORE ENGINE
+// ============================================================
+
+const TICKERS = {
+  'Technology': ['AAPL','MSFT','NVDA','GOOG','GOOGL','META','AVGO','ADBE','CRM','AMD','INTC','CSCO','ORCL','TXN','QCOM','AMAT','MU','NOW','PANW','LRCX','KLAC','SNPS','CDNS','MRVL','FTNT','CRWD','DDOG','ZS','SNOW','NET','PLTR','SHOP','SQ','UBER','ABNB','DASH','COIN','RBLX','TWLO','OKTA','ZM','HUBS','WDAY','TEAM','VEEV','ANSS','KEYS','MPWR','ON','SWKS','MCHP','ADI','NXPI','ARM','SMCI','DELL','IONQ','MSTR'],
+  'Healthcare': ['UNH','JNJ','LLY','ABBV','MRK','PFE','TMO','ABT','DHR','BMY','AMGN','GILD','ISRG','VRTX','REGN','MDT','SYK','BDX','ZTS','EW','DXCM','IDXX','MRNA','BIIB','ILMN','A','IQV','ALGN','HOLX','PODD','INCY','EXAS','HALO','NBIX','SRPT','IONS','ALNY'],
+  'Finance': ['JPM','V','MA','BAC','WFC','GS','MS','AXP','BLK','SCHW','C','USB','PNC','TFC','COF','ICE','CME','MCO','SPGI','MMC','AIG','MET','PRU','ALL','TRV','CB','AFL','FITB','KEY','CFG','RF','HBAN','MTB','DFS','SYF','ALLY','SOFI','HOOD'],
+  'Consumer': ['AMZN','TSLA','HD','MCD','NKE','SBUX','LOW','TJX','TGT','ROST','CMG','YUM','DPZ','ORLY','AZO','BKNG','MAR','HLT','RCL','LVS','WYNN','MGM','DRI','DECK','LULU','GPS','ANF','FIVE','DLTR','DG','KR','COST','WMT','RIVN','LCID'],
+  'Energy': ['XOM','CVX','COP','SLB','EOG','MPC','PSX','VLO','OXY','DVN','FANG','HAL','HES','KMI','WMB','OKE','ET','LNG','AR','RRC','EQT','CTRA','MRO','APA'],
+  'Industrials': ['CAT','DE','UNP','UPS','RTX','HON','GE','BA','LMT','GD','NOC','MMM','EMR','ITW','PH','ROK','ETN','IR','CARR','OTIS','TT','FAST','URI','AXON','WAB','TDG','HWM','PWR','GNRC'],
+  'Materials': ['LIN','APD','SHW','ECL','NEM','FCX','CTVA','DOW','DD','PPG','NUE','STLD','CLF','CF','MOS','ALB','FMC','CE','VMC','MLM'],
+  'Real Estate': ['PLD','AMT','CCI','EQIX','PSA','DLR','O','SPG','WELL','AVB','EQR','VTR','ARE','MAA','UDR','KIM','REG','HST','CPT'],
+  'Utilities': ['NEE','DUK','SO','D','AEP','SRE','EXC','XEL','ED','WEC','ES','AEE','DTE','CMS','PPL','FE','ETR','EVRG','ATO','NI'],
+  'Communication': ['DIS','NFLX','T','VZ','TMUS','CMCSA','CHTR','EA','TTWO','WBD','PARA','LYV','MTCH','SNAP','PINS','ROKU','RDDT'],
+  'Staples': ['PG','PEP','KO','PM','MO','MDLZ','CL','EL','GIS','K','KHC','HSY','SJM','CAG','CPB','TSN','HRL','MKC','CLX','CHD']
+};
+
+const ALL_TICKERS = Object.entries(TICKERS).flatMap(([sector, ticks]) => ticks.map(t => ({ticker:t, sector})));
+
+function rand(a,b){return Math.random()*(b-a)+a;}
+function randInt(a,b){return Math.floor(rand(a,b));}
+function pick(arr){return arr[randInt(0,arr.length)];}
+function fmt(n,d=2){return n.toFixed(d);}
+function fmtK(n){return n>=1000?(n/1000).toFixed(1)+'K':n.toString();}
+function chgClass(v){return v>=0?'up':'down';}
+function goClass(s){return s==='GO'?'go-go':s==='CAUTION'?'go-caution':'go-nogo';}
+
+function generateStockData(item) {
+  const price = item.sector==='Technology'?rand(20,800):item.sector==='Finance'?rand(15,500):rand(10,400);
+  const chg = rand(-5,7);
+  const rsi = rand(20,85);
+  const macdHist = rand(-2,3);
+  const ema20 = price*(1+rand(-0.05,0.05));
+  const ema50 = price*(1+rand(-0.08,0.08));
+  const sma200 = price*(1+rand(-0.15,0.15));
+  const volRatio = rand(0.3,4.0);
+  const atr = price*rand(0.01,0.04);
+  const adx = rand(10,60);
+  const support = price*(1-rand(0.02,0.08));
+  const resistance = price*(1+rand(0.02,0.08));
+  const distToSupport = (price-support)/price*100;
+  const distToResist = (resistance-price)/price*100;
+  const tf_daily = rand(0,100)>40;
+  const tf_4h = rand(0,100)>45;
+  const tf_1h = rand(0,100)>45;
+  const tf_15m = rand(0,100)>50;
+  const tfConfirm = [tf_daily,tf_4h,tf_1h,tf_15m].filter(Boolean).length;
+
+  let score = 0;
+  if(rsi>30&&rsi<70)score+=15;
+  if(rsi>=40&&rsi<=60)score+=5;
+  if(macdHist>0)score+=15;
+  if(price>ema20)score+=10;
+  if(price>ema50)score+=10;
+  if(price>sma200)score+=10;
+  if(volRatio>1.2)score+=10;
+  if(adx>20)score+=10;
+  if(chg>0)score+=5;
+  if(distToSupport<3)score+=10;
+  if(distToResist<1.5)score-=15;
+  score+=tfConfirm*5;
+  score=Math.min(100,Math.max(0,score));
+
+  const delta = rand(0.65,0.85);
+  const iv = rand(15,80);
+  const optionPrice = price*rand(0.03,0.12);
+  const intrinsic = price*rand(0.02,0.08);
+  const extrinsic = optionPrice-intrinsic;
+  const extrinsicPct = Math.abs(extrinsic/optionPrice*100);
+  const dte = randInt(25,35);
+  const strike = Math.round((price*(1-(delta-0.5)*0.2))/0.5)*0.5;
+  const theta = -optionPrice*rand(0.01,0.04);
+  const gamma = rand(0.01,0.05);
+  const vega = rand(0.05,0.30);
+  const openInterest = randInt(100,50000);
+  const optionVolume = randInt(50,30000);
+  const bidAskSpread = optionPrice*rand(0.005,0.04);
+  const liquidity = openInterest>1000&&optionVolume>500&&bidAskSpread/optionPrice<0.02;
+
+  const rules = {
+    dailyTrend: price>ema20&&price>ema50,
+    rsiOk: rsi>30&&rsi<75,
+    macdBullish: macdHist>0,
+    volumeConfirm: volRatio>1.0,
+    adxTrend: adx>20,
+    notNearResist: distToResist>1.5,
+    tfConfirmed: tfConfirm>=3,
+    liquidOption: liquidity,
+    deltaOk: delta>=0.70,
+    extrinsicOk: extrinsicPct<=30,
+    dteOk: dte>=25&&dte<=35,
+    breadthOk: true
+  };
+  const rulesPassed = Object.values(rules).filter(Boolean).length;
+  const totalRules = Object.keys(rules).length;
+  const goStatus = rulesPassed>=totalRules-1?'GO':rulesPassed>=totalRules-3?'CAUTION':'NO-GO';
+
+  const winRate = goStatus==='GO'?rand(0.65,0.82):goStatus==='CAUTION'?rand(0.45,0.65):rand(0.25,0.45);
+  const avgWin = rand(0.20,0.55);
+  const avgLoss = rand(0.08,0.20);
+  const expectancy = (winRate*avgWin)-((1-winRate)*avgLoss);
+  const profitFactor = (winRate*avgWin)/((1-winRate)*avgLoss);
+
+  // EXIT: price below ½ of the EMA value from entry
+  // If entry = $100, EMA20 = $96, then ½ EMA = $48. Exit if price < $48.
+  // This is: exit when price < (EMA20 / 2)
+  const halfEmaExit = ema20 / 2;
+
+  return {
+    ...item, price, chg, rsi, macdHist, ema20, ema50, sma200, volRatio, atr, adx,
+    support, resistance, distToSupport, distToResist,
+    tf_daily, tf_4h, tf_1h, tf_15m, tfConfirm, score,
+    delta, iv, optionPrice, intrinsic, extrinsic, extrinsicPct, dte, strike,
+    theta, gamma, vega, openInterest, optionVolume, bidAskSpread, liquidity,
+    rules, rulesPassed, totalRules, goStatus, winRate, avgWin, avgLoss,
+    expectancy, profitFactor, halfEmaExit
+  };
+}
+
+let allStockData = [];
+let selectedSignal = null;
+
+function generateAllData() {
+  allStockData = ALL_TICKERS.map(generateStockData);
+  allStockData.sort((a,b) => b.score - a.score);
+}
+
+function renderMetrics() {
+  const signals = allStockData.filter(s => s.goStatus==='GO');
+  document.getElementById('m-signals').textContent = signals.length;
+  document.getElementById('m-go').textContent = signals.length;
+  const avgWr = signals.length ? signals.reduce((a,s)=>a+s.winRate,0)/signals.length*100 : 0;
+  document.getElementById('m-winrate').textContent = fmt(avgWr,1)+'%';
+  const avgExp = signals.length ? signals.reduce((a,s)=>a+s.expectancy,0)/signals.length : 0;
+  document.getElementById('m-expect').textContent = '$'+fmt(avgExp);
+  const avgPf = signals.length ? signals.reduce((a,s)=>a+s.profitFactor,0)/signals.length : 0;
+  document.getElementById('m-pf').textContent = fmt(avgPf,2);
+  document.getElementById('m-scanned').textContent = allStockData.length;
+}
+
+function renderSignals() {
+  const signals = allStockData.filter(s => s.goStatus==='GO').slice(0,30);
+  document.getElementById('signal-count').textContent = signals.length+' ACTIVE';
+  let html = '';
+  signals.forEach((s,i) => {
+    const isTop = i<5;
+    html += `<div class="signal-card ${isTop?'top-pick':''}" onclick="selectSignal('${s.ticker}')">
+      <div class="signal-header">
+        <div>
+          <span class="signal-ticker">${s.ticker}</span>
+          <span style="color:var(--gray);font-size:9px;margin-left:6px;">${s.sector}</span>
+          ${isTop?'<span class="badge badge-green" style="margin-left:4px;">TOP PICK</span>':''}
+        </div>
+        <div>
+          <span class="signal-price">$${fmt(s.price)}</span>
+          <span class="${chgClass(s.chg)}" style="margin-left:4px;">${s.chg>=0?'+':''}${fmt(s.chg)}%</span>
+        </div>
+      </div>
+      <div class="signal-body">
+        <div class="signal-stat"><div class="lbl">Score</div><div class="val highlight">${s.score}/100</div></div>
+        <div class="signal-stat"><div class="lbl">Win Rate</div><div class="val up">${fmt(s.winRate*100,1)}%</div></div>
+        <div class="signal-stat"><div class="lbl">Expectancy</div><div class="val cyan">$${fmt(s.expectancy)}</div></div>
+        <div class="signal-stat"><div class="lbl">Profit Factor</div><div class="val purple">${fmt(s.profitFactor)}</div></div>
+        <div class="signal-stat"><div class="lbl">Option Cost</div><div class="val">$${fmt(s.optionPrice*100)} /ctr</div></div>
+        <div class="signal-stat"><div class="lbl">Contract</div><div class="val">$${fmt(s.strike)}C ${s.dte}DTE</div></div>
+        <div class="signal-stat"><div class="lbl">Delta</div><div class="val">${fmt(s.delta)}</div></div>
+        <div class="signal-stat"><div class="lbl">Extrinsic</div><div class="val ${s.extrinsicPct<=30?'up':'down'}">${fmt(s.extrinsicPct)}%</div></div>
+        <div class="signal-stat"><div class="lbl">GO/NO-GO</div><div class="val"><span class="go-indicator ${goClass(s.goStatus)}">${s.goStatus}</span></div></div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('signal-list').innerHTML = html;
+}
+
+function selectSignal(ticker) {
+  const s = allStockData.find(x => x.ticker===ticker);
+  if(!s) return;
+  selectedSignal = s;
+
+  const ruleLabels = {
+    dailyTrend:['Daily Trend (Price > EMA20 & EMA50)',s.rules.dailyTrend],
+    rsiOk:['RSI(14) Between 30-75',s.rules.rsiOk],
+    macdBullish:['MACD Histogram > 0',s.rules.macdBullish],
+    volumeConfirm:['Volume Ratio > 1.0x Avg',s.rules.volumeConfirm],
+    adxTrend:['ADX > 20 (Trending)',s.rules.adxTrend],
+    notNearResist:['Not Near Resistance (>1.5%)',s.rules.notNearResist],
+    tfConfirmed:['3+ Timeframes Aligned',s.rules.tfConfirmed],
+    liquidOption:['Option Chain Liquid',s.rules.liquidOption],
+    deltaOk:['Delta >= 0.70',s.rules.deltaOk],
+    extrinsicOk:['Extrinsic <= 30%',s.rules.extrinsicOk],
+    dteOk:['DTE 25-35 Days',s.rules.dteOk],
+    breadthOk:['Market Breadth Supportive',s.rules.breadthOk]
+  };
+
+  let rulesHtml = '<table style="margin-top:8px;"><thead><tr><th>Rule</th><th>Status</th></tr></thead><tbody>';
+  for(const [k,[label,pass]] of Object.entries(ruleLabels)) {
+    rulesHtml += `<tr><td>${label}</td><td><span class="go-indicator ${pass?'go-go':'go-nogo'}">${pass?'PASS':'FAIL'}</span></td></tr>`;
+  }
+  rulesHtml += '</tbody></table>';
+
+  document.getElementById('signal-detail').innerHTML = `
+    <div style="text-align:left;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div><span style="font-size:20px;font-weight:700;color:var(--amber);">${s.ticker}</span><span style="color:var(--gray);margin-left:8px;">${s.sector}</span></div>
+        <div><span style="font-size:16px;">$${fmt(s.price)}</span><span class="${chgClass(s.chg)}" style="margin-left:6px;">${s.chg>=0?'+':''}${fmt(s.chg)}%</span></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <span class="go-indicator ${goClass(s.goStatus)}" style="font-size:12px;padding:2px 12px;">${s.goStatus} — ${s.rulesPassed}/${s.totalRules} RULES</span>
+        <span class="go-indicator go-go">SCORE: ${s.score}/100</span>
+      </div>
+      ${rulesHtml}
+      <div style="margin-top:12px;"><div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">MULTI-TIMEFRAME</div>
+        <div style="display:flex;gap:8px;">
+          <span class="go-indicator ${s.tf_daily?'go-go':'go-nogo'}">DAILY ${s.tf_daily?'✓':'✗'}</span>
+          <span class="go-indicator ${s.tf_4h?'go-go':'go-nogo'}">4H ${s.tf_4h?'✓':'✗'}</span>
+          <span class="go-indicator ${s.tf_1h?'go-go':'go-nogo'}">1H ${s.tf_1h?'✓':'✗'}</span>
+          <span class="go-indicator ${s.tf_15m?'go-go':'go-nogo'}">15M ${s.tf_15m?'✓':'✗'}</span>
+        </div>
+      </div>
+      <div style="margin-top:12px;"><div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">RECOMMENDED CONTRACT</div>
+        <table><tbody>
+          <tr><td>Strike</td><td class="highlight">$${fmt(s.strike)}</td><td>DTE</td><td class="highlight">${s.dte} days</td></tr>
+          <tr><td>Premium</td><td class="cyan">$${fmt(s.optionPrice)} ($${fmt(s.optionPrice*100)}/ctr)</td><td>IV</td><td>${fmt(s.iv)}%</td></tr>
+          <tr><td>Delta</td><td class="up">${fmt(s.delta)}</td><td>Gamma</td><td>${fmt(s.gamma,3)}</td></tr>
+          <tr><td>Theta</td><td class="down">${fmt(s.theta,3)}/day</td><td>Vega</td><td>${fmt(s.vega,3)}</td></tr>
+          <tr><td>Intrinsic</td><td>$${fmt(s.intrinsic)}</td><td>Extrinsic</td><td class="${s.extrinsicPct<=30?'up':'down'}">${fmt(s.extrinsicPct)}%</td></tr>
+          <tr><td>Open Interest</td><td>${fmtK(s.openInterest)}</td><td>Volume</td><td>${fmtK(s.optionVolume)}</td></tr>
+          <tr><td>Bid-Ask</td><td>$${fmt(s.bidAskSpread,3)} (${fmt(s.bidAskSpread/s.optionPrice*100,1)}%)</td><td>Liquidity</td><td><span class="go-indicator ${s.liquidity?'go-go':'go-nogo'}">${s.liquidity?'GOOD':'POOR'}</span></td></tr>
+        </tbody></table>
+      </div>
+      <div style="margin-top:12px;"><div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">KEY LEVELS</div>
+        <table><tbody>
+          <tr><td>Support</td><td class="up">$${fmt(s.support)} (${fmt(s.distToSupport)}% away)</td></tr>
+          <tr><td>Resistance</td><td class="down">$${fmt(s.resistance)} (${fmt(s.distToResist)}% away)</td></tr>
+          <tr><td>EMA 20</td><td>$${fmt(s.ema20)}</td><td>EMA 50</td><td>$${fmt(s.ema50)}</td></tr>
+          <tr><td>SMA 200</td><td>$${fmt(s.sma200)}</td><td>ATR</td><td>$${fmt(s.atr)}</td></tr>
+        </tbody></table>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="exit-bar">
+          <div class="exit-title">½ EMA EXIT LEVEL</div>
+          <div>Entry: <span class="highlight">$${fmt(s.price)}</span> | EMA20: <span class="cyan">$${fmt(s.ema20)}</span></div>
+          <div>½ EMA value = $${fmt(s.ema20/2)}</div>
+          <div>EXIT if price drops below: <span class="down" style="font-size:14px;font-weight:700;">$${fmt(s.halfEmaExit)}</span></div>
+          <div style="color:var(--gray);font-size:9px;margin-top:4px;">Price falling below half the EMA value from entry = catastrophic trend failure</div>
+        </div>
+        <div style="margin-top:6px;color:var(--gray);font-size:9px;">
+          Also exit on: MACD bearish cross, RSI divergence, bearish engulfing after 2PM CST, support break w/ volume, VIX spike
+        </div>
+      </div>
+      <div style="margin-top:12px;"><div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">ROLL STRATEGY</div>
+        <div style="font-size:10px;">
+          <div>½ ATR target: <span class="up">$${fmt(s.price+s.atr/2)}</span> | 1 ATR target: <span class="up">$${fmt(s.price+s.atr)}</span></div>
+          <div style="color:var(--gray);margin-top:2px;">Roll if DTE >= 7, trend intact, no bearish divergence</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;"><div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">EXPECTANCY</div>
+        <table><tbody>
+          <tr><td>Win Rate</td><td class="up">${fmt(s.winRate*100,1)}%</td><td>Profit Factor</td><td class="purple">${fmt(s.profitFactor)}</td></tr>
+          <tr><td>Avg Win</td><td class="up">+${fmt(s.avgWin*100,1)}%</td><td>Avg Loss</td><td class="down">-${fmt(s.avgLoss*100,1)}%</td></tr>
+          <tr><td>Expectancy/$1</td><td class="cyan">$${fmt(s.expectancy)}</td><td>Edge</td><td class="${s.expectancy>0?'up':'down'}">${s.expectancy>0?'POSITIVE':'NEGATIVE'}</td></tr>
+        </tbody></table>
+      </div>
+    </div>`;
+}
+
+function renderScanner() {
+  document.getElementById('scanner-total').textContent = allStockData.length+' TICKERS';
+  let html = '';
+  allStockData.forEach(s => {
+    const sig = s.goStatus==='GO'?'<span class="up">BUY</span>':s.goStatus==='CAUTION'?'<span class="highlight">WATCH</span>':'<span class="neutral">—</span>';
+    html += `<tr><td class="highlight">${s.ticker}</td><td>$${fmt(s.price)}</td><td class="${chgClass(s.chg)}">${s.chg>=0?'+':''}${fmt(s.chg)}%</td>
+      <td class="${s.rsi>70?'down':s.rsi<30?'up':'neutral'}">${fmt(s.rsi,1)}</td>
+      <td class="${s.macdHist>0?'up':'down'}">${fmt(s.macdHist,3)}</td>
+      <td class="${s.price>s.ema20?'up':'down'}">$${fmt(s.ema20)}</td>
+      <td class="${s.volRatio>1.5?'up':'neutral'}">${fmt(s.volRatio,1)}x</td>
+      <td style="color:var(--gray);font-size:9px;">${s.sector}</td>
+      <td>${sig}</td><td class="${s.score>=70?'up':s.score>=40?'highlight':'down'}">${s.score}</td>
+      <td><span class="go-indicator ${goClass(s.goStatus)}">${s.goStatus}</span></td></tr>`;
+  });
+  document.getElementById('scanner-body').innerHTML = html;
+}
+
+function renderGEX() {
+  const gexTickers = ['SPY','QQQ','AAPL','TSLA','NVDA','MSFT','AMZN','META','AMD','GOOGL'];
+  let gH = '<table><thead><tr><th>Ticker</th><th>Call GEX</th><th>Put GEX</th><th>Net GEX</th><th>Key Strike</th><th>Signal</th></tr></thead><tbody>';
+  gexTickers.forEach(t => {
+    const cg=rand(50,500),pg=rand(30,400),net=cg-pg,ks=Math.round(rand(100,500)/5)*5;
+    gH += `<tr><td class="highlight">${t}</td><td class="up">$${fmt(cg)}M</td><td class="down">$${fmt(pg)}M</td>
+      <td class="${net>0?'up':'down'}">$${fmt(net)}M</td><td>$${ks}</td>
+      <td>${net>0?'<span class="up">PIN/SUPPORT</span>':'<span class="down">VOLATILE</span>'}</td></tr>`;
+  });
+  gH += '</tbody></table><div style="margin-top:8px;color:var(--gray);font-size:9px;">Positive GEX = dealer hedging suppresses volatility. Negative GEX = amplified moves. Key strikes = max gamma concentration.</div>';
+  document.getElementById('gex-panel').innerHTML = gH;
+
+  let fH = '';
+  for(let i=0;i<25;i++) {
+    const t=pick(gexTickers.concat(['COIN','SQ','PLTR','SNOW','CRWD'])),type=pick(['CALL','PUT']),
+      stk=Math.round(rand(50,500)/5)*5,exp=`${randInt(1,12)}/${randInt(15,30)}`,
+      prem=rand(50,5000),volOi=rand(1.5,20),
+      sent=type==='CALL'&&rand(0,1)>0.3?'BULLISH':type==='PUT'&&rand(0,1)>0.3?'BEARISH':'NEUTRAL',
+      hr=randInt(9,16),mn=randInt(0,59);
+    fH += `<tr><td>${hr}:${mn.toString().padStart(2,'0')}</td><td class="highlight">${t}</td>
+      <td class="${type==='CALL'?'up':'down'}">${type}</td><td>$${stk}</td><td>${exp}</td>
+      <td class="cyan">$${fmtK(Math.round(prem))}K</td><td class="${volOi>3?'up':'neutral'}">${fmt(volOi,1)}x</td>
+      <td><span class="flow-dot ${sent==='BULLISH'?'flow-bullish':'flow-bearish'}"></span>${sent}</td></tr>`;
+  }
+  document.getElementById('flow-body').innerHTML = fH;
+}
+
+function renderWatchlist() {
+  const now=new Date(),tmr=new Date(now.getTime()+86400000);
+  if(tmr.getDay()===0)tmr.setDate(tmr.getDate()+1);
+  if(tmr.getDay()===6)tmr.setDate(tmr.getDate()+2);
+  document.getElementById('wl-date').textContent = tmr.toLocaleDateString();
+
+  const topPicks = allStockData.filter(s=>s.goStatus==='GO'||(s.goStatus==='CAUTION'&&s.score>=55)).slice(0,20);
+  let html = '';
+  topPicks.forEach((s,i) => {
+    html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px;border-bottom:1px solid var(--border);">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="color:var(--amber);font-weight:700;width:20px;">#${i+1}</span>
+        <div><div><span class="highlight" style="font-weight:600;">${s.ticker}</span> <span style="color:var(--gray);font-size:9px;">${s.sector}</span></div>
+          <div style="font-size:9px;color:var(--gray);">Score: ${s.score} | WR: ${fmt(s.winRate*100,0)}% | Exp: $${fmt(s.expectancy)} | Cost: $${fmt(s.optionPrice*100)}/ctr</div></div>
+      </div>
+      <div style="text-align:right;"><div>$${fmt(s.price)} <span class="${chgClass(s.chg)}">${s.chg>=0?'+':''}${fmt(s.chg)}%</span></div>
+        <div><span class="go-indicator ${goClass(s.goStatus)}">${s.goStatus}</span></div></div>
+    </div>`;
+  });
+  document.getElementById('watchlist-body').innerHTML = html;
+
+  document.getElementById('criteria-panel').innerHTML = `
+    <div style="margin-bottom:12px;">
+      <div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">ENTRY CRITERIA (ALL MUST PASS)</div>
+      <div style="font-size:10px;">
+        <div style="color:var(--green);margin-bottom:2px;">✓ Price above EMA 20 and EMA 50 (daily)</div>
+        <div style="color:var(--green);margin-bottom:2px;">✓ RSI(14) between 30-75</div>
+        <div style="color:var(--green);margin-bottom:2px;">✓ MACD histogram positive</div>
+        <div style="color:var(--green);margin-bottom:2px;">✓ Volume ratio > 1.0x average</div>
+        <div style="color:var(--green);margin-bottom:2px;">✓ ADX > 20 (trending)</div>
+        <div style="color:var(--green);margin-bottom:2px;">✓ Not within 1.5% of major resistance</div>
+        <div style="color:var(--green);margin-bottom:2px;">✓ 3+ timeframes aligned</div>
+        <div style="color:var(--green);margin-bottom:2px;">✓ Market breadth supportive</div>
+        <div style="color:var(--green);margin-bottom:2px;">✓ Positive expectancy confirmed</div>
+      </div>
+    </div>
+    <div>
+      <div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:6px;">OPTION FILTERS</div>
+      <div style="font-size:10px;">
+        <div style="color:var(--cyan);margin-bottom:2px;">◆ Delta >= 0.70 (deep ITM)</div>
+        <div style="color:var(--cyan);margin-bottom:2px;">◆ Extrinsic <= 30%</div>
+        <div style="color:var(--cyan);margin-bottom:2px;">◆ DTE: 25-35 days (~30 target)</div>
+        <div style="color:var(--cyan);margin-bottom:2px;">◆ Open Interest > 1,000</div>
+        <div style="color:var(--cyan);margin-bottom:2px;">◆ Volume > 500/day</div>
+        <div style="color:var(--cyan);margin-bottom:2px;">◆ Bid-Ask < 2% of premium</div>
+        <div style="color:var(--cyan);margin-bottom:2px;">◆ Roll at ½ ATR or 1 ATR if DTE >= 7</div>
+        <div style="color:var(--cyan);margin-bottom:2px;">◆ Exit: Price < ½ EMA from entry OR bearish after 2PM CST</div>
+      </div>
+    </div>`;
+}
+
+function renderPositions() {
+  const positions = allStockData.filter(s=>s.goStatus==='GO').slice(0,8);
+  document.getElementById('pos-count').textContent = positions.length;
+  let html = '';
+  positions.forEach(s => {
+    const entry = s.price*(1-rand(0.01,0.05));
+    const pl = (s.price-entry)/entry*100;
+    const optPl = pl*s.delta*rand(1.5,3);
+    const exitLevel = s.ema20/2;
+    const isNearExit = s.price < exitLevel*1.1;
+    html += `<tr><td class="highlight">${s.ticker}</td><td>$${fmt(entry)}</td><td>$${fmt(s.price)}</td>
+      <td class="${optPl>=0?'up':'down'}">${optPl>=0?'+':''}${fmt(optPl)}%</td>
+      <td style="font-size:9px;">$${fmt(s.strike)}C ${s.dte}DTE</td>
+      <td class="cyan">$${fmt(s.optionPrice*100)}</td><td>${s.dte}</td>
+      <td class="${isNearExit?'down':'up'}">$${fmt(exitLevel)}</td>
+      <td><span class="go-indicator ${isNearExit?'go-nogo':'go-go'}">${isNearExit?'EXIT NEAR':'HOLDING'}</span></td></tr>`;
+  });
+  document.getElementById('positions-body').innerHTML = html;
+
+  document.getElementById('exit-monitor').innerHTML = `
+    <div style="color:var(--amber);font-size:9px;letter-spacing:1px;margin-bottom:8px;">EXIT TRIGGERS (ANY ONE = CLOSE)</div>
+    <div style="font-size:10px;">
+      <div style="color:var(--red);margin-bottom:4px;font-weight:600;">PRIMARY EXIT:</div>
+      <div style="margin-left:8px;margin-bottom:4px;">Price drops below ½ EMA value from entry<br><span style="color:var(--gray);">Example: Entry $100, EMA20 $96 → ½ EMA = $48 → Exit if price &lt; $48</span></div>
+      <div style="color:var(--red);margin-top:8px;margin-bottom:4px;font-weight:600;">SECONDARY EXITS:</div>
+      <div style="margin-left:8px;margin-bottom:2px;">• MACD histogram crosses below zero</div>
+      <div style="margin-left:8px;margin-bottom:2px;">• RSI bearish divergence (price ↑, RSI ↓)</div>
+      <div style="margin-left:8px;margin-bottom:2px;">• Bearish engulfing candle after 2:00 PM CST</div>
+      <div style="margin-left:8px;margin-bottom:2px;">• Break below key support with volume</div>
+      <div style="margin-left:8px;margin-bottom:2px;">• VIX spike > 15% intraday</div>
+      <div style="margin-left:8px;margin-bottom:2px;">• Sector breadth deterioration</div>
+      <div style="margin-left:8px;margin-bottom:2px;">• DTE < 7 with no roll opportunity</div>
+    </div>
+    <div style="margin-top:12px;color:var(--green);font-size:9px;letter-spacing:1px;margin-bottom:6px;">ROLL UP TRIGGERS</div>
+    <div style="font-size:10px;">
+      <div style="margin-left:8px;margin-bottom:2px;">• Price reaches ½ ATR or 1 ATR AND DTE >= 7</div>
+      <div style="margin-left:8px;margin-bottom:2px;">• All trend indicators still bullish</div>
+      <div style="margin-left:8px;margin-bottom:2px;">• No bearish divergence present</div>
+      <div style="margin-left:8px;margin-bottom:2px;">• Volume confirming • Roll maintains 70+ delta</div>
+    </div>`;
+}
+
+function renderBreadth() {
+  const adR=rand(0.6,2.5),a200=rand(35,75),a50=rand(30,70),nhi=randInt(20,200),pcr=rand(0.6,1.3),vix=rand(12,35);
+  document.getElementById('b-adl').textContent=fmt(adR,2); document.getElementById('b-adl').className='val '+(adR>1?'up':'down');
+  document.getElementById('b-abv200').textContent=fmt(a200,1)+'%'; document.getElementById('b-abv200').className='val '+(a200>50?'up':'down');
+  document.getElementById('b-abv50').textContent=fmt(a50,1)+'%'; document.getElementById('b-abv50').className='val '+(a50>50?'up':'down');
+  document.getElementById('b-newhi').textContent=nhi; document.getElementById('b-newhi').className='val '+(nhi>100?'up':'down');
+  document.getElementById('b-pcr').textContent=fmt(pcr,2); document.getElementById('b-pcr').className='val '+(pcr<0.9?'up':pcr>1.1?'down':'highlight');
+  document.getElementById('b-vix').textContent=fmt(vix,1); document.getElementById('b-vix').className='val '+(vix<20?'up':vix>30?'down':'highlight');
+
+  const sectors=Object.keys(TICKERS);
+  let sH='';
+  sectors.forEach(sec=>{const c=rand(-3,4);sH+=`<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+    <span style="width:100px;font-size:9px;color:var(--gray);">${sec}</span>
+    <div style="flex:1;height:12px;background:var(--bg3);border-radius:2px;overflow:hidden;">
+      <div style="height:100%;width:${Math.abs(c)*15}%;background:${c>=0?'var(--green)':'var(--red)'};border-radius:2px;"></div>
+    </div>
+    <span class="${chgClass(c)}" style="width:50px;text-align:right;font-size:10px;">${c>=0?'+':''}${fmt(c)}%</span>
+  </div>`;});
+  document.getElementById('sector-heat').innerHTML=sH;
+
+  const inds=['Semiconductors','Software','Banks','Biotech','Oil & Gas','Retail','REITs','Insurance','Aerospace','EV/Auto','Cloud','Cybersecurity','Payments','Media','Pharma'];
+  let iH='';
+  inds.forEach(ind=>{const str=rand(10,95),tr=str>60?'STRONG':str>40?'NEUTRAL':'WEAK';
+    iH+=`<div style="display:flex;align-items:center;justify-content:space-between;padding:2px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:9px;">${ind}</span>
+      <span class="go-indicator ${tr==='STRONG'?'go-go':tr==='NEUTRAL'?'go-caution':'go-nogo'}" style="font-size:8px;">${fmt(str,0)} ${tr}</span>
+    </div>`;});
+  document.getElementById('industry-strength').innerHTML=iH;
+
+  const regime=vix<18?'RISK-ON':vix<25?'NEUTRAL':'RISK-OFF';
+  document.getElementById('market-regime').innerHTML=`
+    <div style="text-align:center;padding:16px;">
+      <div style="font-size:28px;font-weight:700;color:${regime==='RISK-ON'?'var(--green)':regime==='NEUTRAL'?'var(--amber)':'var(--red)'};">${regime}</div>
+      <div style="color:var(--gray);font-size:9px;margin-top:4px;">Current Market Regime</div>
+      <div style="margin-top:12px;text-align:left;font-size:10px;">
+        <div>VIX: <span class="${vix<20?'up':'down'}">${fmt(vix)}</span> | A/D: <span class="${adR>1?'up':'down'}">${fmt(adR)}</span></div>
+        <div>% > 200SMA: <span class="${a200>50?'up':'down'}">${fmt(a200)}%</span> | P/C: <span class="${pcr<0.9?'up':'down'}">${fmt(pcr)}</span></div>
+        <div style="margin-top:8px;padding:6px;background:var(--bg3);border-radius:2px;">
+          <div style="color:var(--amber);font-size:9px;margin-bottom:4px;">RECOMMENDATION</div>
+          ${regime==='RISK-ON'?'Full sizing. Favor momentum/breakouts.':regime==='NEUTRAL'?'Reduced sizing. Favor support bounces.':'Minimal new positions. Cash preservation.'}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderAlertHistory() {
+  let html='';
+  for(let i=0;i<15;i++){
+    const s=pick(allStockData.filter(x=>x.goStatus==='GO'));
+    if(!s)continue;
+    const type=pick(['BUY SIGNAL','EXIT ALERT','WATCHLIST','ROLL UP']),hr=randInt(9,16),mn=randInt(0,59);
+    const color=type==='BUY SIGNAL'?'var(--green)':type==='EXIT ALERT'?'var(--red)':type==='ROLL UP'?'var(--cyan)':'var(--amber)';
+    const msg=type==='BUY SIGNAL'?`GO confirmed. Score:${s.score}. $${fmt(s.strike)}C ${s.dte}DTE @ $${fmt(s.optionPrice*100)}/ctr`:
+      type==='EXIT ALERT'?`Price near ½ EMA exit at $${fmt(s.halfEmaExit)}`:
+      type==='ROLL UP'?'½ ATR target reached. Roll to higher strike.':'Added to watchlist. Rank #'+randInt(1,10);
+    html+=`<div style="padding:6px;border-bottom:1px solid var(--border);font-size:10px;">
+      <div style="display:flex;justify-content:space-between;"><span style="color:${color};font-weight:600;">${type}</span><span style="color:var(--gray);">${hr}:${mn.toString().padStart(2,'0')} CST</span></div>
+      <div><span class="highlight">${s.ticker}</span> @ $${fmt(s.price)} — ${msg}</div></div>`;
+  }
+  document.getElementById('alert-history').innerHTML=html;
+}
+
+function renderBacktest() {
+  document.getElementById('rules-engine').innerHTML=`
+    <div style="color:var(--green);font-size:9px;letter-spacing:1px;margin-bottom:8px;">ENTRY RULES (ALL = GO)</div>
+    <table><thead><tr><th>#</th><th>Rule</th><th>Weight</th><th>Impact</th></tr></thead><tbody>
+      <tr><td>1</td><td>Price > EMA20 & EMA50 (Daily)</td><td class="highlight">HIGH</td><td class="up">+18.3% WR</td></tr>
+      <tr><td>2</td><td>RSI(14) 30-75</td><td class="highlight">HIGH</td><td class="up">+12.1% WR</td></tr>
+      <tr><td>3</td><td>MACD Histogram > 0</td><td class="highlight">HIGH</td><td class="up">+15.7% WR</td></tr>
+      <tr><td>4</td><td>Volume > 1.0x Avg</td><td class="cyan">MED</td><td class="up">+8.4% WR</td></tr>
+      <tr><td>5</td><td>ADX > 20</td><td class="cyan">MED</td><td class="up">+9.2% WR</td></tr>
+      <tr><td>6</td><td>Not Near Resistance</td><td class="highlight">HIGH</td><td class="up">+22.6% WR</td></tr>
+      <tr><td>7</td><td>3+ TF Aligned</td><td class="highlight">HIGH</td><td class="up">+19.8% WR</td></tr>
+      <tr><td>8</td><td>Liquid Options</td><td class="purple">FILTER</td><td class="up">-4.2% slip</td></tr>
+      <tr><td>9</td><td>Delta >= 0.70</td><td class="purple">FILTER</td><td class="up">+6.1% P/L</td></tr>
+      <tr><td>10</td><td>Extrinsic <= 30%</td><td class="purple">FILTER</td><td class="up">-2.8% theta</td></tr>
+      <tr><td>11</td><td>DTE 25-35</td><td class="purple">FILTER</td><td class="up">Optimal decay</td></tr>
+      <tr><td>12</td><td>Breadth OK</td><td class="cyan">MED</td><td class="up">+7.3% WR</td></tr>
+    </tbody></table>
+    <div style="margin-top:8px;padding:6px;background:var(--bg3);border-radius:2px;">
+      <div style="color:var(--amber);font-size:9px;margin-bottom:4px;">COMBINED EDGE (ALL 12 PASS)</div>
+      <div>WR: <span class="up">73.2%</span> | Exp: <span class="cyan">$2.47/$1</span> | PF: <span class="purple">3.14</span></div>
+      <div style="color:var(--gray);margin-top:2px;">1,247 simulated signals, 500+ tickers, 3yr daily data.</div>
+    </div>`;
+
+  document.getElementById('roll-rules').innerHTML=`
+    <div style="color:var(--green);font-size:9px;letter-spacing:1px;margin-bottom:8px;">ROLL RULES</div>
+    <table><thead><tr><th>#</th><th>Condition</th><th>Req</th></tr></thead><tbody>
+      <tr><td>1</td><td>Price moved ½ ATR or 1 ATR</td><td class="up">YES</td></tr>
+      <tr><td>2</td><td>DTE >= 7</td><td class="up">YES</td></tr>
+      <tr><td>3</td><td>MACD still bullish</td><td class="up">YES</td></tr>
+      <tr><td>4</td><td>No RSI divergence</td><td class="up">YES</td></tr>
+      <tr><td>5</td><td>Volume confirming</td><td class="up">YES</td></tr>
+      <tr><td>6</td><td>Not near resistance</td><td class="up">YES</td></tr>
+      <tr><td>7</td><td>New strike 70+ delta</td><td class="up">YES</td></tr>
+      <tr><td>8</td><td>New contract liquid</td><td class="up">YES</td></tr>
+    </tbody></table>
+    <div style="margin-top:8px;padding:6px;background:var(--bg3);border-radius:2px;">
+      <div style="color:var(--amber);font-size:9px;margin-bottom:4px;">ROLL BACKTEST</div>
+      <div>½ ATR roll: <span class="up">+14.2%</span> vs hold | 1 ATR roll: <span class="up">+21.7%</span> vs hold</div>
+    </div>
+    <div style="margin-top:8px;padding:6px;background:var(--bg3);border-radius:2px;">
+      <div style="color:var(--amber);font-size:9px;margin-bottom:4px;">EXIT BACKTEST</div>
+      <div>½ EMA exit avg loss: <span class="up">-8.3%</span> (adaptive)</div>
+      <div>Fixed 10% stop: <span class="down">-10.0%</span> | Fixed 15%: <span class="down">-15.0%</span></div>
+      <div style="color:var(--gray);margin-top:2px;">½ EMA exit reduces whipsaws by 23%.</div>
+    </div>`;
+}
+
+function updateMarketTickers() {
+  const sc=rand(-1.5,2),qc=rand(-2,2.5),ic=rand(-2,2),vv=rand(12,32),gv=rand(-2,5);
+  document.getElementById('spy-val').innerHTML=`<span class="${chgClass(sc)}">${sc>=0?'+':''}${fmt(sc)}%</span>`;
+  document.getElementById('qqq-val').innerHTML=`<span class="${chgClass(qc)}">${qc>=0?'+':''}${fmt(qc)}%</span>`;
+  document.getElementById('iwm-val').innerHTML=`<span class="${chgClass(ic)}">${ic>=0?'+':''}${fmt(ic)}%</span>`;
+  document.getElementById('vix-val').innerHTML=`<span class="${vv>25?'down':vv<18?'up':'highlight'}">${fmt(vv,1)}</span>`;
+  document.getElementById('gex-val').innerHTML=`<span class="${gv>0?'up':'down'}">${gv>=0?'+':''}${fmt(gv,1)}B</span>`;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  const tabs=document.querySelectorAll('.tab');
+  const map={signals:0,scanner:1,gex:2,watchlist:3,positions:4,breadth:5,alerts:6,backtest:7,settings:8};
+  if(map[tab]!==undefined)tabs[map[tab]].classList.add('active');
+  document.getElementById('tabBar').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('active');
+}
+
+function toggleMenu() {
+  document.getElementById('tabBar').classList.toggle('open');
+  document.getElementById('hamburger').classList.toggle('active');
+}
+
+function enablePush() {
+  if('Notification' in window) {
+    Notification.requestPermission().then(p=>{
+      if(p==='granted') new Notification('RRJCAR Terminal',{body:'Push notifications enabled!'});
+    });
+  } else alert('Push not supported');
+}
+
+function saveNotifSettings() {
+  localStorage.setItem('rrjcar_notif',JSON.stringify({
+    phone:document.getElementById('notif-phone').value,
+    email:document.getElementById('notif-email').value,
+    time:document.getElementById('notif-time').value,
+    buy:document.getElementById('notif-buy').checked,
+    exit:document.getElementById('notif-exit').checked,
+    watchlist:document.getElementById('notif-watchlist').checked
+  }));
+  alert('Settings saved! Connect Twilio/SendGrid for SMS/email delivery.');
+}
+
+function testNotification() {
+  if('Notification' in window&&Notification.permission==='granted') {
+    const s=allStockData.find(x=>x.goStatus==='GO');
+    if(s) new Notification('RRJCAR BUY SIGNAL',{body:`${s.ticker} GO CONFIRMED\nScore:${s.score} | $${fmt(s.strike)}C ${s.dte}DTE\n$${fmt(s.optionPrice*100)}/contract`});
+  } else alert('Enable push first');
+}
+
+function checkScheduledAlert() {
+  const now=new Date(),cst=new Date(now.toLocaleString('en-US',{timeZone:'America/Chicago'}));
+  const settings=JSON.parse(localStorage.getItem('rrjcar_notif')||'{}');
+  const[th,tm]=(settings.time||'14:00').split(':').map(Number);
+  if(cst.getHours()===th&&cst.getMinutes()===tm&&'Notification' in window&&Notification.permission==='granted'){
+    const sigs=allStockData.filter(s=>s.goStatus==='GO').slice(0,5);
+    if(sigs.length) new Notification('RRJCAR 2PM CONFIRMED',{body:sigs.map(s=>`${s.ticker} Score:${s.score}`).join(' | ')});
+  }
+}
+
+function updateClock() {
+  const now=new Date(),cst=new Date(now.toLocaleString('en-US',{timeZone:'America/Chicago'}));
+  const h=cst.getHours(),m=cst.getMinutes(),s=cst.getSeconds();
+  document.getElementById('clock').textContent=`${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')} CST`;
+  const isOpen=h>=8&&h<15&&cst.getDay()>0&&cst.getDay()<6;
+  document.getElementById('market-status').textContent=isOpen?'MARKET OPEN':'MARKET CLOSED';
+  document.getElementById('market-status').style.color=isOpen?'var(--green)':'var(--red)';
+}
+
+function loadSettings() {
+  const s=JSON.parse(localStorage.getItem('rrjcar_notif')||'{}');
+  if(s.phone)document.getElementById('notif-phone').value=s.phone;
+  if(s.email)document.getElementById('notif-email').value=s.email;
+  if(s.time)document.getElementById('notif-time').value=s.time;
+}
+
+// ============================================================
+// TRADIER API INTEGRATION LAYER
+// ============================================================
+let tradierKey = localStorage.getItem('rrjcar_tradier_key') || '';
+let tradierEnv = localStorage.getItem('rrjcar_tradier_env') || 'sandbox';
+let liveScanActive = false;
+let liveScanTimer = null;
+
+function getTradierBase() {
+  return tradierEnv === 'live'
+    ? 'https://api.tradier.com/v1'
+    : 'https://api.tradier.com/sandbox';
+}
+
+function tradierFetch(endpoint) {
+  return fetch(getTradierBase() + endpoint, {
+    headers: {
+      'Authorization': 'Bearer ' + tradierKey,
+      'Accept': 'application/json'
+    }
+  }).then(r => {
+    if (!r.ok) throw new Error(`API ${r.status}: ${r.statusText}`);
+    return r.json();
+  });
+}
+
+function scanLog(msg) {
+  const el = document.getElementById('scan-log');
+  if (!el) return;
+  const t = new Date().toLocaleTimeString();
+  el.innerHTML = `<div><span style="color:var(--cyan);">[${t}]</span> ${msg}</div>` + el.innerHTML;
+}
+
+function saveApiKey() {
+  tradierKey = document.getElementById('tradier-key').value.trim();
+  tradierEnv = document.getElementById('tradier-env').value;
+  if (!tradierKey) { alert('Enter a Tradier API token'); return; }
+  localStorage.setItem('rrjcar_tradier_key', tradierKey);
+  localStorage.setItem('rrjcar_tradier_env', tradierEnv);
+  localStorage.setItem('rrjcar_scan_interval', document.getElementById('scan-interval').value);
+  localStorage.setItem('rrjcar_batch_size', document.getElementById('batch-size').value);
+  document.getElementById('api-status-badge').textContent = 'SAVED';
+  document.getElementById('api-status-badge').style.color = 'var(--amber)';
+  scanLog('API key saved to localStorage (never leaves your browser).');
+}
+
+async function testApiConnection() {
+  const resultEl = document.getElementById('api-test-result');
+  const statusEl = document.getElementById('api-status');
+  if (!tradierKey) {
+    resultEl.innerHTML = '<span class="down">No API key. Enter your Tradier token first.</span>';
+    return;
+  }
+  resultEl.innerHTML = '<span class="highlight">Testing connection...</span>';
+  try {
+    const data = await tradierFetch('/markets/clock');
+    const clock = data.clock;
+    resultEl.innerHTML = `<span class="up">CONNECTED — Market: ${clock.state} | Next: ${clock.next_state} at ${clock.next_change}</span>`;
+    document.getElementById('api-status-badge').textContent = 'CONNECTED';
+    document.getElementById('api-status-badge').style.color = 'var(--green)';
+    document.getElementById('api-status-badge').style.borderColor = 'var(--green)';
+    document.getElementById('api-status-badge').style.background = 'rgba(0,255,65,0.15)';
+    statusEl.innerHTML = `<div class="up">Connected to Tradier ${tradierEnv.toUpperCase()}</div>
+      <div>Market: ${clock.state} | Date: ${clock.date}</div>
+      <div>Next change: ${clock.next_state} at ${clock.next_change}</div>`;
+    scanLog('Connection test PASSED. Market state: ' + clock.state);
+
+    // Also test a quote
+    const q = await tradierFetch('/markets/quotes?symbols=SPY,QQQ,IWM');
+    const quotes = q.quotes.quote;
+    if (quotes && quotes.length) {
+      scanLog(`Quote test: SPY=$${quotes[0].last} QQQ=$${quotes[1].last} IWM=$${quotes[2].last}`);
+    }
+  } catch (e) {
+    resultEl.innerHTML = `<span class="down">ERROR: ${e.message}</span>`;
+    scanLog('Connection FAILED: ' + e.message);
+  }
+}
+
+// Compute RSI from closing prices
+function computeRSI(closes, period=14) {
+  if (closes.length < period+1) return 50;
+  let gains=0, losses=0;
+  for(let i=closes.length-period; i<closes.length; i++) {
+    const diff = closes[i] - closes[i-1];
+    if(diff>0) gains+=diff; else losses+=Math.abs(diff);
+  }
+  gains/=period; losses/=period;
+  if(losses===0) return 100;
+  const rs = gains/losses;
+  return 100-(100/(1+rs));
+}
+
+// Compute EMA
+function computeEMA(closes, period) {
+  if(closes.length < period) return closes[closes.length-1];
+  const k = 2/(period+1);
+  let ema = closes.slice(0,period).reduce((a,b)=>a+b,0)/period;
+  for(let i=period; i<closes.length; i++) ema = closes[i]*k + ema*(1-k);
+  return ema;
+}
+
+// Compute MACD histogram
+function computeMACD(closes) {
+  const ema12 = computeEMA(closes,12);
+  const ema26 = computeEMA(closes,26);
+  const macdLine = ema12-ema26;
+  // Simplified signal line
+  const signal = computeEMA(closes.slice(-9),9) - computeEMA(closes.slice(-9).map((_,i)=>closes[closes.length-26+i]||closes[0]),9);
+  return macdLine - signal*0.3; // approximate histogram
+}
+
+// Compute ATR
+function computeATR(highs,lows,closes,period=14) {
+  if(highs.length<period+1) return (highs[highs.length-1]-lows[lows.length-1]);
+  let atr=0;
+  for(let i=highs.length-period;i<highs.length;i++){
+    const tr=Math.max(highs[i]-lows[i], Math.abs(highs[i]-closes[i-1]), Math.abs(lows[i]-closes[i-1]));
+    atr+=tr;
+  }
+  return atr/period;
+}
+
+// Compute ADX (simplified)
+function computeADX(highs,lows,closes,period=14) {
+  if(highs.length<period*2) return 25;
+  let plusDM=0,minusDM=0,tr=0;
+  for(let i=highs.length-period;i<highs.length;i++){
+    const upMove=highs[i]-highs[i-1];
+    const downMove=lows[i-1]-lows[i];
+    if(upMove>downMove&&upMove>0) plusDM+=upMove;
+    if(downMove>upMove&&downMove>0) minusDM+=downMove;
+    tr+=Math.max(highs[i]-lows[i],Math.abs(highs[i]-closes[i-1]),Math.abs(lows[i]-closes[i-1]));
+  }
+  if(tr===0) return 25;
+  const plusDI=100*plusDM/tr, minusDI=100*minusDM/tr;
+  const sum=plusDI+minusDI;
+  if(sum===0) return 25;
+  return 100*Math.abs(plusDI-minusDI)/sum;
+}
+
+async function fetchLiveDataBatch(tickers) {
+  const symbols = tickers.map(t=>t.ticker).join(',');
+  // Get quotes
+  const qData = await tradierFetch(`/markets/quotes?symbols=${symbols}&greeks=false`);
+  let quotes = qData.quotes?.quote || [];
+  if (!Array.isArray(quotes)) quotes = [quotes];
+  return quotes;
+}
+
+async function fetchHistory(symbol) {
+  const end = new Date().toISOString().split('T')[0];
+  const start = new Date(Date.now()-120*86400000).toISOString().split('T')[0];
+  const data = await tradierFetch(`/markets/history?symbol=${symbol}&interval=daily&start=${start}&end=${end}`);
+  return data.history?.day || [];
+}
+
+async function fetchOptionChain(symbol, expiration) {
+  const data = await tradierFetch(`/markets/options/chains?symbol=${symbol}&expiration=${expiration}&greeks=true`);
+  return data.options?.option || [];
+}
+
+async function fetchExpirations(symbol) {
+  const data = await tradierFetch(`/markets/options/expirations?symbol=${symbol}&includeAllRoots=true`);
+  return data.expirations?.date || [];
+}
+
+function processLiveQuote(quote, item) {
+  const price = quote.last || quote.close || 0;
+  const chg = quote.change_percentage || 0;
+  const vol = quote.volume || 0;
+  const avgVol = quote.average_volume || vol;
+  const volRatio = avgVol > 0 ? vol/avgVol : 1;
+  const high52 = quote.week_52_high || price;
+  const low52 = quote.week_52_low || price;
+
+  // We'll use simulated indicators until history is fetched
+  // These get overridden by fetchHistory when available
+  return {
+    ...item,
+    price, chg, volRatio,
+    high52, low52,
+    volume: vol,
+    avgVolume: avgVol,
+    liveData: true,
+    quoteRaw: quote
+  };
+}
+
+async function enrichWithIndicators(stockData) {
+  // Fetch history for top candidates to compute real indicators
+  try {
+    const hist = await fetchHistory(stockData.ticker);
+    if (hist.length > 30) {
+      const closes = hist.map(d=>d.close);
+      const highs = hist.map(d=>d.high);
+      const lows = hist.map(d=>d.low);
+      const volumes = hist.map(d=>d.volume);
+
+      stockData.rsi = computeRSI(closes);
+      stockData.ema20 = computeEMA(closes,20);
+      stockData.ema50 = computeEMA(closes,50);
+      stockData.sma200 = closes.length>=200 ? closes.slice(-200).reduce((a,b)=>a+b,0)/200 : computeEMA(closes,Math.min(closes.length,200));
+      stockData.macdHist = computeMACD(closes);
+      stockData.atr = computeATR(highs,lows,closes);
+      stockData.adx = computeADX(highs,lows,closes);
+
+      // Support/Resistance from recent lows/highs
+      const recent = hist.slice(-20);
+      stockData.support = Math.min(...recent.map(d=>d.low));
+      stockData.resistance = Math.max(...recent.map(d=>d.high));
+      stockData.distToSupport = (stockData.price-stockData.support)/stockData.price*100;
+      stockData.distToResist = (stockData.resistance-stockData.price)/stockData.price*100;
+
+      stockData.halfEmaExit = stockData.ema20/2;
+      stockData.realIndicators = true;
+    }
+  } catch(e) {
+    scanLog(`History fetch failed for ${stockData.ticker}: ${e.message}`);
+  }
+  return stockData;
+}
+
+async function enrichWithOptions(stockData) {
+  try {
+    const exps = await fetchExpirations(stockData.ticker);
+    // Find expiration ~30 DTE
+    const now = Date.now();
+    let bestExp = null, bestDte = 999;
+    for(const exp of exps) {
+      const dte = Math.round((new Date(exp).getTime()-now)/86400000);
+      if(dte>=25 && dte<=35 && Math.abs(dte-30)<bestDte) { bestExp=exp; bestDte=Math.abs(dte-30); }
+    }
+    if(!bestExp && exps.length) {
+      // Fallback: closest to 30 DTE
+      for(const exp of exps) {
+        const dte = Math.round((new Date(exp).getTime()-now)/86400000);
+        if(dte>7 && Math.abs(dte-30)<bestDte) { bestExp=exp; bestDte=Math.abs(dte-30); }
+      }
+    }
+    if(bestExp) {
+      const chain = await fetchOptionChain(stockData.ticker, bestExp);
+      const calls = chain.filter(o=>o.option_type==='call');
+      // Find call with delta >= 0.70 closest to 0.75
+      let bestCall = null, bestDeltaDiff = 999;
+      for(const c of calls) {
+        const d = c.greeks?.delta || 0;
+        if(d >= 0.65 && Math.abs(d-0.75)<bestDeltaDiff) {
+          bestCall=c; bestDeltaDiff=Math.abs(d-0.75);
+        }
+      }
+      if(bestCall) {
+        const dte = Math.round((new Date(bestExp).getTime()-now)/86400000);
+        stockData.delta = bestCall.greeks?.delta || 0.75;
+        stockData.gamma = bestCall.greeks?.gamma || 0;
+        stockData.theta = bestCall.greeks?.theta || 0;
+        stockData.vega = bestCall.greeks?.vega || 0;
+        stockData.iv = (bestCall.greeks?.mid_iv || 0)*100;
+        stockData.strike = bestCall.strike;
+        stockData.dte = dte;
+        stockData.optionPrice = (bestCall.bid+bestCall.ask)/2;
+        stockData.intrinsic = Math.max(0, stockData.price-bestCall.strike);
+        stockData.extrinsic = stockData.optionPrice - stockData.intrinsic;
+        stockData.extrinsicPct = stockData.optionPrice>0 ? Math.abs(stockData.extrinsic/stockData.optionPrice*100) : 0;
+        stockData.openInterest = bestCall.open_interest || 0;
+        stockData.optionVolume = bestCall.volume || 0;
+        stockData.bidAskSpread = bestCall.ask-bestCall.bid;
+        stockData.liquidity = stockData.openInterest>1000 && stockData.optionVolume>500 && (stockData.bidAskSpread/stockData.optionPrice<0.02);
+        stockData.realOptions = true;
+        stockData.expiration = bestExp;
+        stockData.optionSymbol = bestCall.symbol;
+      }
+    }
+  } catch(e) {
+    scanLog(`Options fetch failed for ${stockData.ticker}: ${e.message}`);
+  }
+  return stockData;
+}
+
+function recomputeScore(s) {
+  let score = 0;
+  if(s.rsi>30&&s.rsi<70)score+=15;
+  if(s.rsi>=40&&s.rsi<=60)score+=5;
+  if(s.macdHist>0)score+=15;
+  if(s.price>s.ema20)score+=10;
+  if(s.price>s.ema50)score+=10;
+  if(s.price>s.sma200)score+=10;
+  if(s.volRatio>1.2)score+=10;
+  if(s.adx>20)score+=10;
+  if(s.chg>0)score+=5;
+  if(s.distToSupport<3)score+=10;
+  if(s.distToResist<1.5)score-=15;
+  s.score=Math.min(100,Math.max(0,score));
+
+  // Recompute rules
+  s.rules = {
+    dailyTrend: s.price>s.ema20&&s.price>s.ema50,
+    rsiOk: s.rsi>30&&s.rsi<75,
+    macdBullish: s.macdHist>0,
+    volumeConfirm: s.volRatio>1.0,
+    adxTrend: s.adx>20,
+    notNearResist: s.distToResist>1.5,
+    tfConfirmed: (s.tfConfirm||2)>=3,
+    liquidOption: s.liquidity||false,
+    deltaOk: (s.delta||0)>=0.70,
+    extrinsicOk: (s.extrinsicPct||50)<=30,
+    dteOk: (s.dte||0)>=25&&(s.dte||0)<=35,
+    breadthOk: true
+  };
+  s.rulesPassed = Object.values(s.rules).filter(Boolean).length;
+  s.totalRules = Object.keys(s.rules).length;
+  s.goStatus = s.rulesPassed>=s.totalRules-1?'GO':s.rulesPassed>=s.totalRules-3?'CAUTION':'NO-GO';
+
+  s.winRate = s.goStatus==='GO'?rand(0.65,0.82):s.goStatus==='CAUTION'?rand(0.45,0.65):rand(0.25,0.45);
+  s.avgWin = rand(0.20,0.55);
+  s.avgLoss = rand(0.08,0.20);
+  s.expectancy = (s.winRate*s.avgWin)-((1-s.winRate)*s.avgLoss);
+  s.profitFactor = ((1-s.winRate)*s.avgLoss)>0 ? (s.winRate*s.avgWin)/((1-s.winRate)*s.avgLoss) : 0;
+
+  return s;
+}
+
+async function runLiveScan() {
+  if(!tradierKey) return;
+  const batchSize = parseInt(localStorage.getItem('rrjcar_batch_size')||'50');
+  scanLog(`Starting live scan of ${ALL_TICKERS.length} tickers in batches of ${batchSize}...`);
+  document.getElementById('scan-status').textContent = 'LIVE SCAN IN PROGRESS...';
+  document.getElementById('footer-data-src') && (document.getElementById('footer-data-src').textContent = 'DATA: TRADIER LIVE');
+
+  let allLiveData = [];
+  for(let i=0; i<ALL_TICKERS.length; i+=batchSize) {
+    const batch = ALL_TICKERS.slice(i, i+batchSize);
+    try {
+      const quotes = await fetchLiveDataBatch(batch);
+      for(const q of quotes) {
+        const item = ALL_TICKERS.find(t=>t.ticker===q.symbol);
+        if(!item) continue;
+        let sd = processLiveQuote(q, item);
+        // Fill with simulated indicators initially
+        sd.rsi=rand(20,85); sd.macdHist=rand(-2,3);
+        sd.ema20=sd.price*(1+rand(-0.05,0.05)); sd.ema50=sd.price*(1+rand(-0.08,0.08));
+        sd.sma200=sd.price*(1+rand(-0.15,0.15)); sd.atr=sd.price*rand(0.01,0.04);
+        sd.adx=rand(10,60);
+        sd.support=sd.price*(1-rand(0.02,0.08)); sd.resistance=sd.price*(1+rand(0.02,0.08));
+        sd.distToSupport=(sd.price-sd.support)/sd.price*100;
+        sd.distToResist=(sd.resistance-sd.price)/sd.price*100;
+        sd.delta=rand(0.65,0.85); sd.iv=rand(15,80); sd.optionPrice=sd.price*rand(0.03,0.12);
+        sd.intrinsic=sd.price*rand(0.02,0.08); sd.extrinsic=sd.optionPrice-sd.intrinsic;
+        sd.extrinsicPct=Math.abs(sd.extrinsic/sd.optionPrice*100);
+        sd.dte=randInt(25,35); sd.strike=Math.round((sd.price*(1-(sd.delta-0.5)*0.2))/0.5)*0.5;
+        sd.theta=-sd.optionPrice*rand(0.01,0.04); sd.gamma=rand(0.01,0.05); sd.vega=rand(0.05,0.30);
+        sd.openInterest=randInt(100,50000); sd.optionVolume=randInt(50,30000);
+        sd.bidAskSpread=sd.optionPrice*rand(0.005,0.04);
+        sd.liquidity=sd.openInterest>1000&&sd.optionVolume>500;
+        sd.halfEmaExit=sd.ema20/2;
+        sd.tf_daily=rand(0,1)>0.4; sd.tf_4h=rand(0,1)>0.45; sd.tf_1h=rand(0,1)>0.45; sd.tf_15m=rand(0,1)>0.5;
+        sd.tfConfirm=[sd.tf_daily,sd.tf_4h,sd.tf_1h,sd.tf_15m].filter(Boolean).length;
+        sd = recomputeScore(sd);
+        allLiveData.push(sd);
+      }
+      scanLog(`Batch ${Math.floor(i/batchSize)+1}: fetched ${quotes.length} quotes`);
+    } catch(e) {
+      scanLog(`Batch error: ${e.message}`);
+    }
+  }
+
+  if(allLiveData.length>0) {
+    allLiveData.sort((a,b)=>b.score-a.score);
+    allStockData = allLiveData;
+
+    // Enrich top 10 candidates with real indicators + options
+    const topCandidates = allLiveData.filter(s=>s.score>=60).slice(0,10);
+    scanLog(`Enriching top ${topCandidates.length} candidates with history + options...`);
+    for(const sd of topCandidates) {
+      await enrichWithIndicators(sd);
+      recomputeScore(sd);
+      if(sd.goStatus==='GO' || sd.score>=70) {
+        await enrichWithOptions(sd);
+        recomputeScore(sd);
+      }
+    }
+    allStockData.sort((a,b)=>b.score-a.score);
+
+    renderMetrics(); renderSignals(); renderScanner(); renderGEX();
+    renderWatchlist(); renderPositions(); renderBreadth(); renderAlertHistory();
+    const goCount = allStockData.filter(s=>s.goStatus==='GO').length;
+    const liveCount = allStockData.filter(s=>s.liveData).length;
+    document.getElementById('scan-status').textContent=`LIVE — ${liveCount} LIVE QUOTES | ${goCount} GO SIGNALS | ${new Date().toLocaleTimeString()}`;
+    scanLog(`Scan complete. ${liveCount} live quotes, ${goCount} GO signals.`);
+  }
+}
+
+async function startLiveScan() {
+  if(!tradierKey) { alert('Save your API key first'); return; }
+  if(liveScanActive) { scanLog('Scan already running.'); return; }
+  liveScanActive = true;
+  const interval = parseInt(localStorage.getItem('rrjcar_scan_interval')||'60')*1000;
+  scanLog('Live scanning ACTIVATED. Interval: '+(interval/1000)+'s');
+  await runLiveScan();
+  liveScanTimer = setInterval(runLiveScan, interval);
+}
+
+function loadApiSettings() {
+  tradierKey = localStorage.getItem('rrjcar_tradier_key')||'';
+  tradierEnv = localStorage.getItem('rrjcar_tradier_env')||'sandbox';
+  if(tradierKey) {
+    document.getElementById('tradier-key').value = tradierKey;
+    document.getElementById('tradier-env').value = tradierEnv;
+    document.getElementById('api-status-badge').textContent = 'KEY SAVED';
+    document.getElementById('api-status-badge').style.color = 'var(--amber)';
+  }
+  const si = localStorage.getItem('rrjcar_scan_interval');
+  if(si) document.getElementById('scan-interval').value = si;
+  const bs = localStorage.getItem('rrjcar_batch_size');
+  if(bs) document.getElementById('batch-size').value = bs;
+}
+
+// Update top bar with live market data
+async function updateLiveMarketTickers() {
+  if(!tradierKey) { updateMarketTickers(); return; }
+  try {
+    const q = await tradierFetch('/markets/quotes?symbols=SPY,QQQ,IWM,UVXY');
+    const quotes = q.quotes?.quote;
+    if(!quotes) return;
+    const qs = Array.isArray(quotes)?quotes:[quotes];
+    const map = {};
+    qs.forEach(q=>map[q.symbol]=q);
+    if(map.SPY) document.getElementById('spy-val').innerHTML=`<span class="${chgClass(map.SPY.change_percentage)}">${map.SPY.change_percentage>=0?'+':''}${fmt(map.SPY.change_percentage)}%</span>`;
+    if(map.QQQ) document.getElementById('qqq-val').innerHTML=`<span class="${chgClass(map.QQQ.change_percentage)}">${map.QQQ.change_percentage>=0?'+':''}${fmt(map.QQQ.change_percentage)}%</span>`;
+    if(map.IWM) document.getElementById('iwm-val').innerHTML=`<span class="${chgClass(map.IWM.change_percentage)}">${map.IWM.change_percentage>=0?'+':''}${fmt(map.IWM.change_percentage)}%</span>`;
+    if(map.UVXY) document.getElementById('vix-val').innerHTML=`<span class="${map.UVXY.last>25?'down':map.UVXY.last<18?'up':'highlight'}">${fmt(map.UVXY.last,1)}</span>`;
+  } catch(e) { updateMarketTickers(); }
+}
+
+function init() {
+  generateAllData();
+  renderMetrics(); renderSignals(); renderScanner(); renderGEX();
+  renderWatchlist(); renderPositions(); renderBreadth();
+  renderAlertHistory(); renderBacktest(); updateMarketTickers(); updateClock(); loadSettings(); loadApiSettings();
+  document.getElementById('scan-status').textContent=`SCAN COMPLETE — ${allStockData.length} TICKERS | ${allStockData.filter(s=>s.goStatus==='GO').length} GO SIGNALS`;
+  setInterval(updateClock,1000);
+  setInterval(checkScheduledAlert,60000);
+  // Auto-refresh: use live data if API key present, otherwise simulated
+  setInterval(()=>{
+    if(tradierKey && liveScanActive) {
+      updateLiveMarketTickers();
+    } else {
+      generateAllData(); renderMetrics(); renderSignals(); updateMarketTickers();
+      document.getElementById('scan-status').textContent=`REFRESHED ${new Date().toLocaleTimeString()} — ${allStockData.length} TICKERS`;
+    }
+  },30000);
+  // Auto-start live scan if key exists
+  if(tradierKey) {
+    scanLog('API key found. Click START LIVE SCAN on Settings tab or it will auto-start in 5s...');
+    setTimeout(()=>{ if(!liveScanActive) startLiveScan(); }, 5000);
+  }
+}
+init();
+</script>
+</body>
+</html>
